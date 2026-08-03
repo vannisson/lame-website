@@ -1,30 +1,31 @@
-# LAME
+# lame-website
 
-Site do Laboratório do Manuscrito Escolar.
+Site do Laboratório do Manuscrito Escolar (LAME), desenvolvido com VuePress e Vuetify. O conteúdo é administrado pelo Decap CMS e publicado na Netlify.
 
-- Gerado com VuePress e Vuetify.
-- Conteúdo administrado pelo Decap CMS.
-- Autenticação do CMS por Netlify Identity e Git Gateway.
-- Site hospedado na Netlify, com deploy contínuo a partir do GitHub.
+## Desenvolvimento
 
-## Run
+Requer Node.js 22.18 ou superior.
 
-Use Node.js 22.18 or newer.
+```bash
+npm ci
+npm run dev
+```
 
-- Install dependencies:
+O servidor local informa a URL de acesso no terminal.
 
-  ```bash
-  npm ci
-  ```
+## Build
 
-- Run locally:
+```bash
+npm run build
+```
 
-  ```bash
-  npm run dev
-  ```
+Os arquivos estáticos são gerados em `docs/.vuepress/dist`.
 
-- Build:
+## Conteúdo e imagens
 
-  ```bash
-  npm run build
-  ```
+```bash
+npm run generate:content
+npm run optimize:images
+```
+
+O painel do CMS fica disponível em `/admin/`.

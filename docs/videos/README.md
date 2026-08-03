@@ -1,3 +1,8 @@
+---
+title: Vídeos
+description: Registros audiovisuais sobre escrita, manuscritos escolares e atividades do LAME.
+---
+
 <PostsList
   title="Vídeos"
   subtitle="Registros audiovisuais que"

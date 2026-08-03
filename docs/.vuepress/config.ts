@@ -8,6 +8,7 @@ import { description } from '../../package.json'
 import { generateContentIndex } from '../../scripts/generate-content-index.mjs'
 
 const __dirname = getDirname(import.meta.url)
+const siteUrl = 'https://lame.eco.br'
 
 const contentIndexPlugin = {
   name: 'content-index',
@@ -27,6 +28,38 @@ export default defineUserConfig({
     /(?:README|Home|About|Pesquisas|PostsList|Publications|Researchers)-/.test(file),
 
   head: [
+    ['link', { rel: 'icon', href: '/imgs/header/icon_lame.svg', type: 'image/svg+xml' }],
+    ['meta', { name: 'theme-color', content: '#ffffff' }],
+    ['meta', { name: 'robots', content: 'index, follow, max-image-preview:large' }],
+    [
+      'script',
+      { type: 'application/ld+json' },
+      JSON.stringify({
+        '@context': 'https://schema.org',
+        '@graph': [
+          {
+            '@type': 'WebSite',
+            '@id': `${siteUrl}/#website`,
+            name: 'LAME',
+            alternateName: 'Laboratório do Manuscrito Escolar',
+            url: siteUrl,
+          },
+          {
+            '@type': 'ResearchOrganization',
+            '@id': `${siteUrl}/#organization`,
+            name: 'Laboratório do Manuscrito Escolar',
+            alternateName: 'LAME',
+            url: siteUrl,
+            logo: `${siteUrl}/imgs/header/full_logo.png`,
+            description,
+            parentOrganization: {
+              '@type': 'CollegeOrUniversity',
+              name: 'Universidade Federal de Alagoas',
+            },
+          },
+        ],
+      }),
+    ],
     // ─ Preconnect: Google Fonts (evita DNS + TLS em cascata) ─
     ['link', { rel: 'preconnect', href: 'https://fonts.googleapis.com' }],
     ['link', { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' }],
@@ -49,12 +82,32 @@ export default defineUserConfig({
   ],
 
   theme: defaultTheme({
+    hostname: siteUrl,
     logo: '/imgs/header/icon_lame.svg',
     notFound: ['Página não encontrada. Acesse /admin para o painel do CMS.'],
     navbar: false,
     sidebar: false,
     contributors: false,
     lastUpdated: false,
+    themePlugins: {
+      seo: {
+        author: {
+          name: 'Laboratório do Manuscrito Escolar',
+          url: siteUrl,
+        },
+        autoDescription: true,
+        fallBackImage: `${siteUrl}/imgs/home/home_02.webp`,
+        canonical: (page) => `${siteUrl}${page.path}`,
+        isArticle: (page) =>
+          /^\/(?:publicacoes|noticias|materiais|videos|pesquisas)\/[^/]+\/$/.test(
+            page.path
+          ),
+      },
+      sitemap: {
+        changefreq: 'weekly',
+        excludePaths: ['/404.html'],
+      },
+    },
   }),
 
   alias: {

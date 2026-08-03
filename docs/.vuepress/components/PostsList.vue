@@ -3,7 +3,7 @@
     <!-- ============ HERO ============ -->
     <section class="hero">
       <v-container class="site-container">
-        <p class="hero-title">{{ title }}</p>
+        <h1 class="hero-title">{{ title }}</h1>
         <p v-if="subtitle || highlight" class="hero-subtitle">
           <span>{{ subtitle }}</span>
           <span v-if="highlight" class="hero-highlight">{{ highlight }}</span>
@@ -259,7 +259,7 @@
     line-height: 1.1;
     color: #0a0e1c;
     text-align: center;
-    margin-bottom: 0.75rem;
+    margin: 0 0 0.75rem;
   }
 
   .hero-subtitle {

@@ -1,3 +1,8 @@
+---
+title: Notícias
+description: Notícias, eventos e comunicados do Laboratório do Manuscrito Escolar.
+---
+
 <PostsList
   title="Notícias"
   subtitle="Atualizações e comunicados do"

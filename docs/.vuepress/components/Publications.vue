@@ -3,7 +3,7 @@
     <!-- ============ HERO ============ -->
     <section class="hero">
       <v-container class="site-container">
-        <p class="hero-title">Publicações</p>
+        <h1 class="hero-title">Publicações</h1>
         <p class="hero-subtitle">
           Conheça os trabalhos científicos produzidos pelo
           <span class="hero-highlight">coletivo LAME</span>
@@ -295,7 +295,7 @@
     line-height: 1.1;
     color: #0a0e1c;
     text-align: center;
-    margin-bottom: 0.75rem;
+    margin: 0 0 0.75rem;
   }
 
   .hero-subtitle {

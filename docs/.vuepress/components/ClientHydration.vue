@@ -1,7 +1,6 @@
 <script setup lang="ts">
   import { onBeforeUnmount, onMounted, ref } from 'vue'
 
-  const isMounted = ref(false)
   const isReady = ref(false)
   const initialMinimumVisibleTime = 400
   const routeLoadingDelay = 160
@@ -84,7 +83,6 @@
 
   onMounted(() => {
     showLoading(initialMinimumVisibleTime, performance.timeOrigin)
-    isMounted.value = true
   })
 
   onBeforeUnmount(() => {
@@ -96,7 +94,7 @@
 </script>
 
 <template>
-  <Suspense v-if="isMounted" @pending="handlePending" @resolve="handleResolve">
+  <Suspense @pending="handlePending" @resolve="handleResolve">
     <template #default>
       <slot />
     </template>

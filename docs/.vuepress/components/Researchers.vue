@@ -4,7 +4,7 @@
     <section class="hero">
       <v-container class="hero-container" fluid>
         <div class="hero-inner">
-          <p class="hero-title">Conheça nossos pesquisadores</p>
+          <h1 class="hero-title">Conheça nossos pesquisadores</h1>
 
           <v-row class="hero-row" align="stretch" justify="center">
             <!-- Cards de destaque (Eduardo / Elian) -->
@@ -75,7 +75,7 @@
     <!-- ============ PORTUGUESES ============ -->
     <section class="section section-list">
       <v-container class="site-container">
-        <p class="section-title center">Pesquisadores portugueses</p>
+        <h2 class="section-title center">Pesquisadores portugueses</h2>
 
         <v-row class="researcher-grid" justify="center" align="stretch">
           <v-col
@@ -151,7 +151,7 @@
     <!-- ============ FRANCESAS ============ -->
     <section class="section section-list alt">
       <v-container class="site-container">
-        <p class="section-title center">Pesquisadoras francesas</p>
+        <h2 class="section-title center">Pesquisadoras francesas</h2>
 
         <v-row class="researcher-grid" justify="center" align="stretch">
           <v-col
@@ -226,7 +226,7 @@
     <!-- ============ PESQUISADORES BRASILEIROS ============ -->
     <section class="section section-list">
       <v-container class="site-container">
-        <p class="section-title center">Pesquisadores brasileiros</p>
+        <h2 class="section-title center">Pesquisadores brasileiros</h2>
 
         <v-row class="researcher-grid" justify="center" align="stretch">
           <v-col
@@ -314,7 +314,7 @@
     <!-- ============ DOUTORANDOS BRASILEIROS ============ -->
     <section class="section section-list alt">
       <v-container class="site-container">
-        <p class="section-title center">Doutorandos brasileiros</p>
+        <h2 class="section-title center">Doutorandos brasileiros</h2>
 
         <v-row class="researcher-grid" justify="center" align="stretch">
           <v-col
@@ -378,7 +378,7 @@
     <!-- ============ MESTRANDOS BRASILEIROS ============ -->
     <section class="section section-list">
       <v-container class="site-container">
-        <p class="section-title center">Mestrandos brasileiros</p>
+        <h2 class="section-title center">Mestrandos brasileiros</h2>
 
         <v-row class="researcher-grid" justify="center" align="stretch">
           <v-col

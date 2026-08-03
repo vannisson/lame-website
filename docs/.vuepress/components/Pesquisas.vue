@@ -3,7 +3,7 @@
     <!-- ============ HERO ============ -->
     <section class="hero">
       <v-container class="site-container">
-        <p class="hero-title">Pesquisas em andamento</p>
+        <h1 class="hero-title">Pesquisas em andamento</h1>
         <p class="hero-subtitle">
           Conheça as iniciativas que estão
           <span class="hero-highlight">transformando todo nosso coletivo</span>
@@ -232,7 +232,7 @@
     line-height: 1.1;
     color: #0a0e1c;
     text-align: center;
-    margin-bottom: 0.75rem;
+    margin: 0 0 0.75rem;
   }
 
   .hero-subtitle {

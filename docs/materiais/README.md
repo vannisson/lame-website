@@ -1,3 +1,8 @@
+---
+title: Materiais
+description: Materiais de apoio à formação e à pesquisa sobre escrita e manuscritos escolares.
+---
+
 <PostsList
   title="Materiais"
   subtitle="Materiais de apoio para"
