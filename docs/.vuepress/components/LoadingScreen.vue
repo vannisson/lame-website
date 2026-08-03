@@ -6,7 +6,7 @@
   }>()
 
   const video = ref<HTMLVideoElement>()
-  const playbackRate = 1.6
+  const playbackRate = 3.0
   let hasFinished = false
   let reducedMotionTimer: ReturnType<typeof setTimeout> | undefined
 
