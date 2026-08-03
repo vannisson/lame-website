@@ -1,10 +1,7 @@
 <template>
-  <ClientOnly>
-    <template #fallback>
-      <div class="ssr-loading">
-        <img src="/imgs/header/icon_lame.svg" alt="LAME" class="ssr-loading-logo" />
-        <div class="ssr-loading-spinner"></div>
-      </div>
+  <ClientHydration>
+    <template #fallback="{ finishAnimation }">
+      <LoadingScreen @finished="finishAnimation" />
     </template>
 
     <section class="publication-detail">
@@ -63,12 +60,14 @@
         </article>
       </v-container>
     </section>
-  </ClientOnly>
+  </ClientHydration>
 </template>
 
 <script setup lang="ts">
   import { computed } from 'vue'
   import { usePageData } from '@vuepress/client'
+  import LoadingScreen from '../components/LoadingScreen.vue'
+  import ClientHydration from '../components/ClientHydration.vue'
 
   const page = usePageData()
 

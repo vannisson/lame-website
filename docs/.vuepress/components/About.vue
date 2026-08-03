@@ -1,5 +1,7 @@
 <template>
   <div class="page-wrapper about-page">
+    <div class="about-parallax" aria-hidden="true"></div>
+
     <!-- ============ HERO / NOSSA HISTÓRIA ============ -->
     <section class="hero">
       <v-row class="hero-row" no-gutters align="center" justify="space-between">
@@ -8,17 +10,15 @@
           <div class="hero-slider">
             <v-carousel
               v-model="historyIndex"
-              :height="carouselHeight"
               show-arrows="hover"
               hide-delimiter-background
-              cycle
+              :cycle="allowCarouselMotion"
               delimiter-icon="mdi-circle"
               class="hero-carousel"
             >
               <v-carousel-item v-for="(slide, i) in historySlides" :key="slide.src" :value="i">
                 <v-img
                   :src="slide.src"
-                  :lazy-src="slide.src"
                   :alt="slide.alt"
                   :aspect-ratio="16 / 9"
                   cover
@@ -71,17 +71,15 @@
           <div class="hero-slider">
             <v-carousel
               v-model="buildingIndex"
-              :height="carouselHeight"
               show-arrows="hover"
               hide-delimiter-background
               delimiter-icon="mdi-circle"
-              cycle
+              :cycle="allowCarouselMotion"
               class="hero-carousel"
             >
               <v-carousel-item v-for="(slide, i) in buildingSlides" :key="slide.src" :value="i">
                 <v-img
                   :src="slide.src"
-                  :lazy-src="slide.src"
                   :alt="slide.alt"
                   :aspect-ratio="16 / 9"
                   cover
@@ -138,26 +136,46 @@
 </template>
 
 <script setup lang="ts">
-  import { ref } from 'vue'
+  import { onBeforeUnmount, onMounted, ref } from 'vue'
+
+  const allowCarouselMotion = ref(false)
+  let desktopMedia: MediaQueryList | undefined
+  let reducedMotionMedia: MediaQueryList | undefined
+
+  function updateCarouselMotion() {
+    allowCarouselMotion.value = Boolean(desktopMedia?.matches && !reducedMotionMedia?.matches)
+  }
+
+  onMounted(() => {
+    desktopMedia = window.matchMedia('(min-width: 960px)')
+    reducedMotionMedia = window.matchMedia('(prefers-reduced-motion: reduce)')
+    updateCarouselMotion()
+    desktopMedia.addEventListener('change', updateCarouselMotion)
+    reducedMotionMedia.addEventListener('change', updateCarouselMotion)
+  })
+
+  onBeforeUnmount(() => {
+    desktopMedia?.removeEventListener('change', updateCarouselMotion)
+    reducedMotionMedia?.removeEventListener('change', updateCarouselMotion)
+  })
 
   const historySlides = [
     { src: '/imgs/about/about_07.jpeg', alt: 'Estudantes em observação no laboratório' },
-    { src: '/imgs/about/about_06.jpeg', alt: 'Estudantes em observação no laboratório' },
-    { src: '/imgs/about/about_00.png', alt: 'Registro de campo do LAME' },
+    { src: '/imgs/about/about_06.webp', alt: 'Estudantes em observação no laboratório' },
+    { src: '/imgs/about/about_00.webp', alt: 'Registro de campo do LAME' },
     { src: '/imgs/about/about_02.jpg', alt: 'Acervo de manuscritos em análise' },
     { src: '/imgs/about/about_04.jpeg', alt: 'Estudantes em observação no laboratório' },
-    { src: '/imgs/about/about_05.jpeg', alt: 'Estudantes em observação no laboratório' },
-    { src: '/imgs/about/about_01.png', alt: 'Equipe em atividade formativa' },
+    { src: '/imgs/about/about_05.webp', alt: 'Estudantes em observação no laboratório' },
+    { src: '/imgs/about/about_01.webp', alt: 'Equipe em atividade formativa' },
   ]
 
   const historyIndex = ref(0)
   const buildingSlides = [
     { src: '/imgs/about/fale01.jpg', alt: 'FALE - Vista 1' },
-    { src: '/imgs/about/fale02.jpg', alt: 'FALE - Vista 2' },
+    { src: '/imgs/about/fale02.webp', alt: 'FALE - Vista 2' },
     // { src: '/imgs/about/fale03.png', alt: 'FALE - Vista 3' },
   ]
   const buildingIndex = ref(0)
-  const carouselHeight = 440
 </script>
 
 <style scoped>
@@ -167,16 +185,30 @@
     position: relative;
     min-height: 100vh;
     z-index: 0;
+    isolation: isolate;
     background-color: #f6f6f6;
+    overflow-x: clip;
   }
 
-  .about-page::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    background: url('/imgs/about/background.webp') center center / cover no-repeat;
-    filter: blur(2px);
+  .about-parallax {
+    position: sticky;
+    top: 0;
+    z-index: 0;
+    width: 100%;
+    height: 100svh;
+    margin-bottom: -100svh;
+    background-image: url('/imgs/about/background.webp');
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+    pointer-events: none;
+    transform: translateZ(0);
+    backface-visibility: hidden;
+  }
+
+  .about-page > section {
+    position: relative;
+    z-index: 1;
   }
 
   /* ========== HERO / NOSSA HISTÓRIA ========== */
@@ -196,6 +228,7 @@
   .hero-row {
     width: 100%;
     align-items: center !important;
+    margin: 0 !important;
   }
 
   .hero-gradient-top {
@@ -232,9 +265,9 @@
     border-radius: 32px;
     overflow: hidden;
     box-shadow: 0 22px 48px rgba(0, 0, 0, 0.18);
-    min-height: 340px;
-    height: auto;
-    max-height: 460px;
+    min-height: 0;
+    height: clamp(340px, 32vw, 440px) !important;
+    max-height: 440px;
     aspect-ratio: 16 / 9;
   }
 
@@ -352,6 +385,8 @@
 
   .section {
     padding-block: clamp(3rem, 6vw, 4.25rem);
+    content-visibility: auto;
+    contain-intrinsic-size: auto 700px;
   }
 
   .card {
@@ -486,9 +521,23 @@
   /* ========== RESPONSIVO ========== */
 
   @media (max-width: 959px) {
+    .about-page {
+      background-color: #f6f6f6;
+    }
+
+    .about-parallax {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: auto;
+      margin-bottom: 0;
+      background-size: auto 100svh;
+      background-repeat: repeat-y;
+      transform: none;
+    }
+
     .hero {
-      padding-top: 130px;
-      padding-bottom: 48px;
+      padding: 112px clamp(1rem, 4vw, 2rem) 48px;
     }
 
     .hero-container {
@@ -497,11 +546,20 @@
 
     .hero-row {
       flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .hero-image-col,
+    .hero-text-col {
+      width: 100%;
+      max-width: 680px;
+      margin-inline: auto;
+      padding: 0 !important;
     }
 
     .hero-figure {
       max-height: 420px;
-      margin-bottom: 1.25rem;
+      margin-bottom: 0;
     }
 
     .hero-slider {
@@ -510,13 +568,17 @@
 
     .hero-text-col {
       justify-content: center;
-      padding-right: 16px !important;
-      border-radius: 0 0 48px 48px;
+      border-radius: 32px;
+      overflow: hidden;
     }
 
     .hero-card {
       max-width: 640px;
-      border-radius: 0;
+      border-radius: 32px;
+    }
+
+    .section-where {
+      padding-inline: clamp(1rem, 4vw, 2rem);
     }
 
     .where-row {
@@ -529,6 +591,48 @@
   }
 
   @media (max-width: 600px) {
+    .hero {
+      padding-top: 96px;
+      padding-bottom: 32px;
+    }
+
+    .hero-carousel {
+      height: clamp(220px, 60vw, 300px) !important;
+      border-radius: 22px;
+    }
+
+    .hero-figure {
+      border-radius: 22px;
+    }
+
+    .hero-card {
+      padding: 1.5rem 1.25rem;
+      border-radius: 24px;
+    }
+
+    .hero-text-col {
+      border-radius: 24px;
+    }
+
+    .hero-title,
+    .section-title {
+      font-size: clamp(1.9rem, 8vw, 2.35rem);
+    }
+
+    .hero-text,
+    .section-text {
+      font-size: 0.98rem;
+      line-height: 1.7;
+    }
+
+    .section {
+      padding-block: 2.5rem;
+    }
+
+    .card {
+      padding: 1.5rem 0.5rem;
+    }
+
     .section-text {
       max-width: 100%;
     }
@@ -542,7 +646,26 @@
     }
 
     .map-frame {
-      height: 24rem;
+      height: clamp(260px, 75vw, 340px);
+    }
+
+    .map-address {
+      font-size: 0.95rem;
+      line-height: 1.55;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .about-parallax {
+      position: absolute;
+      inset: 0;
+      height: auto;
+      margin-bottom: 0;
+      transform: none;
+    }
+
+    :deep(.v-carousel-item) {
+      transition: none !important;
     }
   }
 </style>

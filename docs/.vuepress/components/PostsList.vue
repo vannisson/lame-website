@@ -23,14 +23,7 @@
     <!-- ============ LISTA DE POSTS ============ -->
     <section class="section-posts">
       <v-container class="site-container">
-        <!-- Skeleton enquanto carrega -->
-        <div v-if="isLoading" class="posts-list">
-          <div v-for="i in 4" :key="'skel-' + i" class="post-card-link">
-            <SkeletonCard variant="post" />
-          </div>
-        </div>
-
-        <div v-else class="posts-list" :class="{ 'list-empty': !filteredPosts.length }">
+        <div class="posts-list" :class="{ 'list-empty': !filteredPosts.length }">
           <RouterLink
             v-for="item in visiblePosts"
             :key="item.title"
@@ -132,9 +125,11 @@
 </template>
 
 <script setup lang="ts">
-  import SkeletonCard from '../components/SkeletonCard.vue'
-  import { ref, computed, watch, onMounted } from 'vue'
-  import { usePageCache } from '../composables/usePageCache'
+  import { ref, computed, watch } from 'vue'
+  import {
+    getContentEntries,
+    normalizeContentType as normalizeType,
+  } from '../composables/useContentIndex'
 
   type PostCard = {
     title: string
@@ -162,8 +157,19 @@
   )
 
   const searchQuery = ref('')
-  const posts = ref<PostCard[]>([])
-  const isLoading = ref(true)
+  const posts = ref<PostCard[]>(
+    getContentEntries(props.type)
+      .filter(entry => entry.path.startsWith(props.basePath) && entry.layout === 'DetailContent')
+      .map(entry => ({
+        title: entry.title,
+        description: entry.description,
+        image: entry.cover,
+        path: entry.path,
+        sortKey: entry.sortKey,
+        date: formatDate(entry.sortKey),
+      }))
+      .sort((a, b) => b.sortKey - a.sortKey)
+  )
   const PAGE_SIZE = 6
   const currentPage = ref(1)
 
@@ -179,72 +185,11 @@
     return 'mdi-book-open-page-variant-outline'
   })
 
-  function normalizeType(value?: string) {
-    return (value || '')
-      .normalize('NFD')
-      .replace(/\p{Diacritic}/gu, '')
-      .toLowerCase()
-  }
-
-  function parseDateFromPath(path?: string) {
-    if (!path) return null
-    const match = path.match(/\b(\d{4}-\d{2}-\d{2})\b/)
-    if (!match) return null
-    const d = new Date(match[1])
-    return Number.isNaN(d.getTime()) ? null : d
-  }
-
   function formatDate(ts: number): string {
     if (!ts) return ''
     const d = new Date(ts)
     return d.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' })
   }
-
-  function getSortKey(fm: any, data: any) {
-    const rawDate = fm.date ?? data?.git?.updatedTime ?? data?.git?.createdTime
-    if (rawDate) {
-      const d = new Date(rawDate as any)
-      if (!Number.isNaN(d.getTime())) return d.getTime()
-    }
-    const pathDate = parseDateFromPath(data?.path)
-    return pathDate ? pathDate.getTime() : 0
-  }
-
-  const { cache, loaded: cacheLoaded, getByPrefix, whenReady } = usePageCache()
-
-  function buildPosts() {
-    const pages = getByPrefix(props.basePath)
-    const list: PostCard[] = []
-    const normalizedType = normalizeType(props.type)
-
-    for (const page of pages) {
-      const fm = page.frontmatter || {}
-      const type = normalizeType(fm.type)
-      if (type !== normalizedType) continue
-      if (fm.layout && fm.layout !== 'DetailContent') continue
-
-      const sortKey = getSortKey(fm, page)
-
-      list.push({
-        title: page.title || fm.title || '',
-        description: fm.description || '',
-        image: fm.cover || '',
-        path: page.path,
-        sortKey,
-        date: formatDate(sortKey),
-      })
-    }
-
-    list.sort((a, b) => b.sortKey - a.sortKey)
-    posts.value = list
-    isLoading.value = false
-  }
-
-  whenReady().then(() => buildPosts())
-
-  watch(cache, () => {
-    if (cacheLoaded.value) buildPosts()
-  })
 
   const filteredPosts = computed(() => {
     const q = searchQuery.value.trim().toLowerCase()
@@ -427,6 +372,8 @@
     font-size: 1.4rem;
     color: #111827;
     margin: 0;
+    padding: 0;
+    border: 0;
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;

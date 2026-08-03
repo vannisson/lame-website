@@ -1,15 +1,15 @@
 <script setup>
   import ParentLayout from '@vuepress/theme-default/layouts/Layout.vue'
   import NavBar from '../components/NavBar.vue'
+  import CustomFooter from '../components/CustomFooter.vue'
+  import LoadingScreen from '../components/LoadingScreen.vue'
+  import ClientHydration from '../components/ClientHydration.vue'
 </script>
 
 <template>
-  <ClientOnly>
-    <template #fallback>
-      <div class="ssr-loading">
-        <img src="/imgs/header/icon_lame.svg" alt="LAME" class="ssr-loading-logo" />
-        <div class="ssr-loading-spinner"></div>
-      </div>
+  <ClientHydration>
+    <template #fallback="{ finishAnimation }">
+      <LoadingScreen @finished="finishAnimation" />
     </template>
 
     <v-app>
@@ -25,5 +25,5 @@
         </ParentLayout>
       </v-main>
     </v-app>
-  </ClientOnly>
+  </ClientHydration>
 </template>

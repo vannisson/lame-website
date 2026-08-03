@@ -1,38 +1,30 @@
-# VueDN
+# LAME
 
-Vuepress-DecapCMS-Netlify
+Site do Laboratório do Manuscrito Escolar.
 
-- Built using VuePress
-- Managed using DecapCMS
-- Hosted on Netlify
-
-## Use template
-
-[![Deploy to Netlify](docs/.vuepress/public/button.svg)](https://app.netlify.com/start/deploy?repository=https://github.com/NdagiStanley/VueDN)
-
-Follow the steps [here](https://vuedn.netlify.app/template/#continue-setup) to complete setup.
+- Gerado com VuePress e Vuetify.
+- Conteúdo administrado pelo Decap CMS.
+- Autenticação do CMS por Netlify Identity e Git Gateway.
+- Site hospedado na Netlify, com deploy contínuo a partir do GitHub.
 
 ## Run
 
-Use node version: 18
+Use Node.js 22.18 or newer.
 
 - Install dependencies:
 
   ```bash
-  yarn
+  npm ci
   ```
 
 - Run locally:
 
   ```bash
-  yarn docs:dev
+  npm run dev
   ```
 
 - Build:
 
   ```bash
-  yarn docs:build
-  cd site/.vuepress/dist && hs
+  npm run build
   ```
-
-\*hs - `http-server` ([npm package](https://www.npmjs.com/package/http-server))

@@ -30,7 +30,7 @@
         <!-- Imagem -->
         <v-col cols="12" md="6" lg="6" class="d-flex justify-center">
           <v-img
-            src="/imgs/home/home_01.png"
+            src="/imgs/home/home_01.webp"
             class="hero-image"
             alt="Crianças estudando"
             width="100%"
@@ -56,7 +56,7 @@
               class="d-flex justify-center px-4"
             >
               <v-img
-                src="/imgs/home/home_02.png"
+                src="/imgs/home/home_02.webp"
                 class="mid-image"
                 alt="Crianças estudando"
                 width="100%"
@@ -263,16 +263,7 @@
           </div>
 
           <div class="strip-viewport" ref="strip" @scroll="onScroll">
-            <!-- Skeleton enquanto carrega -->
-            <div
-              v-if="newsLoading"
-              class="strip-track"
-              :style="{ '--cards-per-page': cardsPerPage }"
-            >
-              <SkeletonNewsCard v-for="i in cardsPerPage" :key="'skel-' + i" class="strip-card" />
-            </div>
-
-            <div v-else class="strip-track" :style="{ '--cards-per-page': cardsPerPage }">
+            <div class="strip-track" :style="{ '--cards-per-page': cardsPerPage }">
               <template v-for="item in carouselItems" :key="item.key">
                 <NewsCard v-if="item.type === 'item'" v-bind="item.data" class="strip-card" />
                 <div v-else class="strip-filler" aria-hidden="true"></div>
@@ -312,20 +303,14 @@
 
 <script setup lang="ts">
   import NewsCard from '../components/NewsCard.vue'
-  import SkeletonNewsCard from '../components/SkeletonNewsCard.vue'
   import { ref, computed, onMounted, onBeforeUnmount, nextTick, watch } from 'vue'
   import { useRouter } from 'vue-router'
-  import { usePageCache } from '../composables/usePageCache'
+  import {
+    getContentEntries,
+    normalizeContentType as normalizeType,
+  } from '../composables/useContentIndex'
 
   const router = useRouter()
-  const {
-    cache,
-    loading: cacheLoading,
-    loaded: cacheLoaded,
-    getByPrefix,
-    whenReady,
-  } = usePageCache()
-  const newsLoading = ref(true)
 
   // ==== TIPAGEM DOS CARDS DO CARROSSEL ====
   type NewsItem = {
@@ -342,13 +327,6 @@
   const newsList = ref<NewsItem[]>([])
 
   // ==== helpers para montar os itens a partir dos MDs ====
-  function normalizeType(value?: string) {
-    return (value || '')
-      .normalize('NFD')
-      .replace(/\p{Diacritic}/gu, '')
-      .toLowerCase()
-  }
-
   function getCategoryAndColor(rawType?: string) {
     const norm = normalizeType(rawType)
 
@@ -365,29 +343,7 @@
     return { category: 'Conteúdo', categoryColor: 'default' }
   }
 
-  function parseDateFromPath(path?: string) {
-    if (!path) return null
-    const match = path.match(/\b(\d{4}-\d{2}-\d{2})\b/)
-    if (!match) return null
-    const d = new Date(match[1])
-    return Number.isNaN(d.getTime()) ? null : d
-  }
-
-  function getSortKeyAndDate(fm: any, data: any) {
-    const rawDate = fm.date ?? data?.git?.updatedTime ?? data?.git?.createdTime
-    if (rawDate) {
-      const d = new Date(rawDate as any)
-      if (!Number.isNaN(d.getTime())) return { sortKey: d.getTime(), date: d }
-    }
-
-    const pathDate = parseDateFromPath(data?.path)
-    if (pathDate) return { sortKey: pathDate.getTime(), date: pathDate }
-
-    const now = new Date()
-    return { sortKey: now.getTime(), date: now }
-  }
-
-  function loadNewsFromCache() {
+  function loadNewsFromIndex() {
     const formatDate = (d: Date) =>
       d.toLocaleDateString('pt-BR', {
         day: '2-digit',
@@ -395,36 +351,31 @@
         year: 'numeric',
       })
 
-    const entries: (NewsItem & { sortKey: number })[] = []
-    const prefixes = ['/videos/', '/noticias/', '/materiais/']
-
-    for (const prefix of prefixes) {
-      const pages = getByPrefix(prefix)
-      for (const page of pages) {
-        const fm = page.frontmatter || {}
-        if (fm.layout && fm.layout !== 'DetailContent') continue
-
-        const type = normalizeType(fm.type)
-        const { sortKey, date } = getSortKeyAndDate(fm, page)
+    const allowedTypes = new Set(['video', 'noticia', 'material'])
+    const entries = getContentEntries()
+      .filter(entry => allowedTypes.has(normalizeType(entry.type)))
+      .map(entry => {
+        const type = normalizeType(entry.type)
         const { category, categoryColor } = getCategoryAndColor(type)
+        const date = entry.sortKey ? new Date(entry.sortKey) : null
 
-        entries.push({
-          image: fm.cover || '',
+        return {
+          image: entry.cover,
           category,
           categoryColor,
-          title: page.title || fm.title || '',
-          description: fm.description || '',
-          date: formatDate(date),
-          to: page.path || '',
-          sortKey,
-        })
-      }
-    }
+          title: entry.title,
+          description: entry.description,
+          date: date ? formatDate(date) : '',
+          to: entry.path,
+          sortKey: entry.sortKey,
+        }
+      })
 
     entries.sort((a, b) => b.sortKey - a.sortKey)
     newsList.value = entries.slice(0, 9)
-    newsLoading.value = false
   }
+
+  loadNewsFromIndex()
 
   // ==== carrossel (3 por vez com rolagem suave) ====
   const cardsPerPage = ref(3)
@@ -492,15 +443,6 @@
     await nextTick()
     updateCardsPerPage()
     window.addEventListener('resize', updateCardsPerPage)
-
-    // Espera o cache ficar pronto e carrega as notícias
-    await whenReady()
-    loadNewsFromCache()
-  })
-
-  // Recarrega quando o cache atualiza (ex: hot-reload)
-  watch(cache, () => {
-    if (cacheLoaded.value) loadNewsFromCache()
   })
 
   // Re-check scroll state whenever newsList changes (after async data loads)

@@ -3,19 +3,33 @@
   "version": "1.0.0",
   "description": "Site do Laboratório do Manuscrito Escolar (LAME)",
   "private": true,
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "packageManager": "npm@11.12.1",
   "scripts": {
+    "generate:content": "node scripts/generate-content-index.mjs",
+    "optimize:images": "node scripts/optimize-images.mjs",
     "dev": "vuepress dev docs",
     "build": "vuepress build docs"
   },
   "devDependencies": {
-    "@vuepress/plugin-register-components": "^2.0.0-beta.61",
-    "@vuepress/plugin-search": "^2.0.0-beta.61",
-    "sharp": "^0.34.5",
-    "vuepress": "^2.0.0-beta.61"
+    "@vuepress/bundler-vite": "2.0.0-rc.30",
+    "@vuepress/client": "2.0.0-rc.30",
+    "@vuepress/plugin-register-components": "2.0.0-rc.132",
+    "@vuepress/theme-default": "2.0.0-rc.132",
+    "@vuepress/utils": "2.0.0-rc.30",
+    "gray-matter": "^4.0.3",
+    "sass": "^1.102.0",
+    "sharp": "^0.35.3",
+    "vuepress": "2.0.0-rc.30"
   },
   "dependencies": {
     "@mdi/font": "^7.4.47",
-    "sass": "^1.90.0",
-    "vuetify": "~3.2.0"
+    "vue": "^3.5.40",
+    "vuetify": "^3.13.0"
+  },
+  "overrides": {
+    "js-yaml": "3.15.1"
   }
 }

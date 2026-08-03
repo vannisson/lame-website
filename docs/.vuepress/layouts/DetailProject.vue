@@ -5,11 +5,13 @@
   import ParentLayout from '@vuepress/theme-default/layouts/Layout.vue'
   import NavBar from '../components/NavBar.vue'
   import CustomFooter from '../components/CustomFooter.vue'
-  import { Content, usePageData, usePagesData } from '@vuepress/client'
-  import { computed, ref, onMounted } from 'vue'
+  import LoadingScreen from '../components/LoadingScreen.vue'
+  import ClientHydration from '../components/ClientHydration.vue'
+  import { Content, usePageData } from '@vuepress/client'
+  import { computed, ref, watch } from 'vue'
+  import { getContentEntries } from '../composables/useContentIndex'
 
   const page = usePageData()
-  const pagesData = usePagesData()
 
   const frontmatter = computed<any>(() => page.value.frontmatter ?? {})
 
@@ -63,62 +65,27 @@
   const MAX_RELATED = 6
   const VISIBLE_PER_PAGE = 3
 
-  const relatedPesquisas = ref<{ path: string; title: string; image: string; sortKey: number }[]>(
-    []
+  const relatedPesquisas = computed(() =>
+    getContentEntries('pesquisa')
+      .filter(entry => entry.path !== page.value.path)
+      .sort((a, b) => b.sortKey - a.sortKey)
+      .slice(0, MAX_RELATED)
+      .map(entry => ({
+        path: entry.path,
+        title: entry.title,
+        image: entry.cover,
+        sortKey: entry.sortKey,
+      }))
   )
 
   const currentSlide = ref(0)
 
-  onMounted(async () => {
-    const loaded: any[] = []
-    const currentPath = page.value.path
-
-    const allLoaders = Object.values(pagesData.value ?? {})
-
-    await Promise.all(
-      allLoaders.map(async getPageData => {
-        if (typeof getPageData !== 'function') return
-
-        let p: any
-        try {
-          p = await getPageData()
-        } catch {
-          return
-        }
-
-        if (!p || typeof p !== 'object') return
-        const fm: any = p.frontmatter ?? {}
-
-        // só páginas de pesquisa, excluindo a atual
-        const isPesquisaPath = (p.path || '').startsWith('/pesquisas/')
-        const isPesquisaType = fm.type === 'pesquisa'
-        if (!(isPesquisaPath || isPesquisaType)) return
-        if (p.path === currentPath) return
-
-        // data só pra ordenar (não vamos mostrar aqui)
-        const rawDate = fm.date ?? p.git?.createdTime
-        let sortKey = 0
-        if (rawDate) {
-          const d = new Date(rawDate as any)
-          sortKey = Number.isNaN(d.getTime()) ? 0 : d.getTime()
-        }
-
-        // skip listing pages (README.md)
-        if (p.path === '/pesquisas/') return
-
-        loaded.push({
-          path: p.path,
-          title: fm.title || p.title || '',
-          image: fm.cover || '',
-          sortKey,
-        })
-      })
-    )
-
-    loaded.sort((a, b) => b.sortKey - a.sortKey)
-    relatedPesquisas.value = loaded.slice(0, MAX_RELATED)
-    currentSlide.value = 0
-  })
+  watch(
+    () => page.value.path,
+    () => {
+      currentSlide.value = 0
+    }
+  )
 
   const maxSlide = computed(() => {
     if (!relatedPesquisas.value.length) return 0
@@ -150,12 +117,9 @@
 </script>
 
 <template>
-  <ClientOnly>
-    <template #fallback>
-      <div class="ssr-loading">
-        <img src="/imgs/header/icon_lame.svg" alt="LAME" class="ssr-loading-logo" />
-        <div class="ssr-loading-spinner"></div>
-      </div>
+  <ClientHydration>
+    <template #fallback="{ finishAnimation }">
+      <LoadingScreen @finished="finishAnimation" />
     </template>
 
     <v-app>
@@ -307,7 +271,7 @@
 
       <CustomFooter />
     </v-app>
-  </ClientOnly>
+  </ClientHydration>
 </template>
 
 <style scoped>

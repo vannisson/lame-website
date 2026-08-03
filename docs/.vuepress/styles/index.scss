@@ -1,5 +1,14 @@
-/* Remove estilos padrão do defaultTheme */
-.theme-default-content {
+/*
+ * Remove o container editorial do tema padrão.
+ *
+ * VuePress beta usava `.theme-default-content` e `.page`; nas versões RC,
+ * os mesmos wrappers passaram a ser `[vp-content]` e `.vp-page`.
+ * Mantemos ambos para que os componentes do site controlem suas próprias
+ * larguras sem depender da implementação interna do tema.
+ */
+.theme-default-content,
+[vp-content] {
+  width: 100% !important;
   max-width: none !important;
   padding: 0 !important;
   margin: 0 !important;
@@ -7,22 +16,19 @@
   line-height: unset !important;
 }
 
-/* Remove container */
-.page {
+/* Remove o espaçamento e a largura editorial do wrapper de página. */
+.page,
+.vp-page {
+  width: 100% !important;
   padding: 0 !important;
   margin: 0 !important;
   max-width: none !important;
 }
 
-.page-meta {
+.page-meta,
+.vp-page-meta,
+.vp-page-nav {
   padding: 0 !important;
-}
-
-/* Zera estilos do tema */
-.theme-default-content * {
-  all: unset;
-  display: revert;
-  box-sizing: border-box;
 }
 
 body {
@@ -32,46 +38,4 @@ body {
 
 .back-to-top {
   display: none !important;
-}
-
-/* ── SSR Loading Fallback ── */
-.ssr-loading {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-height: 100vh;
-  background: #0a0e1c;
-  gap: 2rem;
-}
-
-.ssr-loading-logo {
-  width: 80px;
-  height: 80px;
-  animation: ssr-pulse 1.6s ease-in-out infinite;
-}
-
-.ssr-loading-spinner {
-  width: 36px;
-  height: 36px;
-  border: 3px solid rgba(246, 135, 0, 0.2);
-  border-top-color: #f68700;
-  border-radius: 50%;
-  animation: ssr-spin 0.8s linear infinite;
-}
-
-@keyframes ssr-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@keyframes ssr-pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.5;
-  }
 }

@@ -28,13 +28,7 @@
     <!-- ============ LISTA DE PUBLICAÇÕES ============ -->
     <section class="section-publications">
       <v-container class="site-container">
-        <!-- Skeleton enquanto carrega -->
-        <div v-if="isLoading" class="publications-list">
-          <SkeletonCard v-for="i in 4" :key="'skel-' + i" variant="publication" />
-        </div>
-
         <div
-          v-else
           class="publications-list"
           :class="{ 'list-empty': !filteredPublications.length }"
         >
@@ -178,9 +172,8 @@
 </template>
 
 <script setup lang="ts">
-  import SkeletonCard from '../components/SkeletonCard.vue'
-  import { ref, computed, watch, onMounted } from 'vue'
-  import { usePageCache } from '../composables/usePageCache'
+  import { ref, computed, watch } from 'vue'
+  import { getContentEntries } from '../composables/useContentIndex'
 
   type PublicationCard = {
     title: string
@@ -192,42 +185,23 @@
   }
 
   const searchQuery = ref('')
-  const publications = ref<PublicationCard[]>([])
-  const isLoading = ref(true)
-
-  const { cache, loaded: cacheLoaded, getByPrefix, whenReady } = usePageCache()
-
-  function buildPublications() {
-    const pages = getByPrefix('/publicacoes/')
-    const list: PublicationCard[] = []
-    for (const page of pages) {
-      const fm = page.frontmatter || {}
-      if (fm.layout === 'DetailPublication' || fm.type === 'publicacao') {
-        list.push({
-          title: page.title || fm.title || 'Sem título',
-          authors: fm.authors || '',
-          conference: fm.conference || '',
-          year: fm.year || '',
-          download: fm.download || '',
-          sourceUrl: fm.sourceUrl || '',
-        })
-      }
-    }
-    list.sort((a, b) => {
-      const ay = Number(a.year) || 0
-      const by = Number(b.year) || 0
-      if (by !== ay) return by - ay
-      return (a.title || '').localeCompare(b.title || '', 'pt-BR')
-    })
-    publications.value = list
-    isLoading.value = false
-  }
-
-  whenReady().then(() => buildPublications())
-
-  watch(cache, () => {
-    if (cacheLoaded.value) buildPublications()
-  })
+  const publications = ref<PublicationCard[]>(
+    getContentEntries('publicacao')
+      .map(entry => ({
+        title: entry.title || 'Sem título',
+        authors: entry.authors,
+        conference: entry.conference,
+        year: entry.year,
+        download: entry.download,
+        sourceUrl: entry.sourceUrl,
+      }))
+      .sort((a, b) => {
+        const ay = Number(a.year) || 0
+        const by = Number(b.year) || 0
+        if (by !== ay) return by - ay
+        return (a.title || '').localeCompare(b.title || '', 'pt-BR')
+      })
+  )
 
   // ✅ Agora 6 artigos por página com paginação
   const PAGE_SIZE = 6

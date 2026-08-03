@@ -5,11 +5,16 @@
   import ParentLayout from '@vuepress/theme-default/layouts/Layout.vue'
   import NavBar from '../components/NavBar.vue'
   import CustomFooter from '../components/CustomFooter.vue'
-  import { Content, usePageData, usePagesData } from '@vuepress/client'
-  import { computed, ref, onMounted } from 'vue'
+  import LoadingScreen from '../components/LoadingScreen.vue'
+  import ClientHydration from '../components/ClientHydration.vue'
+  import { Content, usePageData } from '@vuepress/client'
+  import { computed, ref, watch } from 'vue'
+  import {
+    getContentEntries,
+    normalizeContentType as normalizeType,
+  } from '../composables/useContentIndex'
 
   const page = usePageData()
-  const pagesData = usePagesData()
 
   const frontmatter = computed<any>(() => page.value.frontmatter ?? {})
 
@@ -35,13 +40,6 @@
   const cover = computed<string | null>(() => frontmatter.value.cover ?? null)
 
   // ========== TIPO / SECAO (Video, Noticia, Material) ==========
-  function normalizeType(value?: string) {
-    return (value || '')
-      .normalize('NFD')
-      .replace(/\p{Diacritic}/gu, '')
-      .toLowerCase()
-  }
-
   function inferTypeFromPath(path?: string) {
     if (!path) return ''
     if (path.startsWith('/videos/')) return 'video'
@@ -56,14 +54,6 @@
     if (norm === 'noticia') return 'Notícias'
     if (norm === 'material') return 'Materiais'
     return 'Conteúdos'
-  }
-
-  function getBasePath(type?: string) {
-    const norm = normalizeType(type)
-    if (norm === 'video') return '/videos/'
-    if (norm === 'noticia') return '/noticias/'
-    if (norm === 'material') return '/materiais/'
-    return ''
   }
 
   const currentType = computed(
@@ -128,64 +118,27 @@
   const MAX_RELATED = 6
   const VISIBLE_PER_PAGE = 3
 
-  const relatedContents = ref<{ path: string; title: string; image: string; sortKey: number }[]>([])
+  const relatedContents = computed(() =>
+    getContentEntries(currentType.value)
+      .filter(entry => entry.path !== page.value.path)
+      .sort((a, b) => b.sortKey - a.sortKey)
+      .slice(0, MAX_RELATED)
+      .map(entry => ({
+        path: entry.path,
+        title: entry.title,
+        image: entry.cover,
+        sortKey: entry.sortKey,
+      }))
+  )
 
   const currentSlide = ref(0)
 
-  onMounted(async () => {
-    const loaded: any[] = []
-    const currentPath = page.value.path
-
-    // pagesData keys are internal VuePress keys (e.g. "v-5d45ffb4"),
-    // NOT page paths. We must load each page and check p.path.
-    const allLoaders = Object.values(pagesData.value ?? {})
-
-    await Promise.all(
-      allLoaders.map(async getPageData => {
-        if (typeof getPageData !== 'function') return
-
-        let p: any
-        try {
-          p = await getPageData()
-        } catch {
-          return
-        }
-
-        if (!p || typeof p !== 'object') return
-        const fm: any = p.frontmatter ?? {}
-
-        const basePath = getBasePath(currentType.value)
-        const samePath = basePath ? p.path?.startsWith(basePath) : false
-        const sameType = normalizeType(fm.type) === currentType.value
-
-        // só paginas do mesmo tipo, excluindo a atual
-        if (!(samePath || sameType)) return
-        if (p.path === currentPath) return
-
-        const rawDate = fm.date ?? p.git?.createdTime
-        let sortKey = 0
-        if (rawDate) {
-          const d = new Date(rawDate as any)
-          sortKey = Number.isNaN(d.getTime()) ? 0 : d.getTime()
-        }
-
-        // skip listing pages (README.md)
-        const basePaths = ['/videos/', '/noticias/', '/materiais/']
-        if (basePaths.includes(p.path)) return
-
-        loaded.push({
-          path: p.path,
-          title: fm.title || p.title || '',
-          image: fm.cover || '',
-          sortKey,
-        })
-      })
-    )
-
-    loaded.sort((a, b) => b.sortKey - a.sortKey)
-    relatedContents.value = loaded.slice(0, MAX_RELATED)
-    currentSlide.value = 0
-  })
+  watch(
+    () => page.value.path,
+    () => {
+      currentSlide.value = 0
+    }
+  )
 
   const maxSlide = computed(() => {
     if (!relatedContents.value.length) return 0
@@ -217,12 +170,9 @@
 </script>
 
 <template>
-  <ClientOnly>
-    <template #fallback>
-      <div class="ssr-loading">
-        <img src="/imgs/header/icon_lame.svg" alt="LAME" class="ssr-loading-logo" />
-        <div class="ssr-loading-spinner"></div>
-      </div>
+  <ClientHydration>
+    <template #fallback="{ finishAnimation }">
+      <LoadingScreen @finished="finishAnimation" />
     </template>
 
     <v-app>
@@ -375,7 +325,7 @@
       <!-- footer sempre visível -->
       <CustomFooter />
     </v-app>
-  </ClientOnly>
+  </ClientHydration>
 </template>
 
 <style scoped>

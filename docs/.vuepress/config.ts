@@ -1,22 +1,36 @@
-import { defaultTheme, defineUserConfig } from 'vuepress'
+import { defineUserConfig } from 'vuepress'
+import { defaultTheme } from '@vuepress/theme-default'
 import { registerComponentsPlugin } from '@vuepress/plugin-register-components'
-import { searchPlugin } from '@vuepress/plugin-search'
 import { getDirname, path } from '@vuepress/utils'
 import { viteBundler } from '@vuepress/bundler-vite'
 
 import { description } from '../../package.json'
+import { generateContentIndex } from '../../scripts/generate-content-index.mjs'
 
 const __dirname = getDirname(import.meta.url)
+
+const contentIndexPlugin = {
+  name: 'content-index',
+  onInitialized: generateContentIndex,
+  onPageUpdated: generateContentIndex,
+}
 
 export default defineUserConfig({
   lang: 'pt-BR',
   title: 'LAME',
   description: description,
 
+  // Prefetch apenas dos componentes das páginas principais. Evita dezenas de
+  // requisições concorrentes para páginas de detalhe que talvez nem sejam abertas.
+  shouldPrefetch: (file, type) =>
+    type === 'script' &&
+    /(?:README|Home|About|Pesquisas|PostsList|Publications|Researchers)-/.test(file),
+
   head: [
     // ─ Preconnect: Google Fonts (evita DNS + TLS em cascata) ─
     ['link', { rel: 'preconnect', href: 'https://fonts.googleapis.com' }],
     ['link', { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' }],
+    ['link', { rel: 'prefetch', as: 'image', href: '/imgs/about/background.webp' }],
     [
       'link',
       {
@@ -48,10 +62,18 @@ export default defineUserConfig({
   },
 
   plugins: [
+    contentIndexPlugin,
     registerComponentsPlugin({
       componentsDir: path.resolve(__dirname, './components'),
+      componentsPatterns: [
+        'About.vue',
+        'Home.vue',
+        'Pesquisas.vue',
+        'PostsList.vue',
+        'Publications.vue',
+        'Researchers.vue',
+      ],
     }),
-    searchPlugin({}),
   ],
 
   bundler: viteBundler({

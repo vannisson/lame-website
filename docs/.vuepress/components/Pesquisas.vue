@@ -23,14 +23,7 @@
     <!-- ============ LISTA DE PESQUISAS ============ -->
     <section class="section-pesquisas">
       <v-container class="site-container">
-        <!-- Skeleton enquanto carrega -->
-        <div v-if="isLoading" class="pesquisas-grid">
-          <div v-for="i in 6" :key="'skel-' + i" class="pesquisa-card-link">
-            <SkeletonCard variant="card" />
-          </div>
-        </div>
-
-        <div v-else class="pesquisas-grid" :class="{ 'list-empty': !filteredPesquisas.length }">
+        <div class="pesquisas-grid" :class="{ 'list-empty': !filteredPesquisas.length }">
           <RouterLink
             v-for="pesquisa in visiblePesquisas"
             :key="pesquisa.title"
@@ -130,9 +123,8 @@
 </template>
 
 <script setup lang="ts">
-  import SkeletonCard from '../components/SkeletonCard.vue'
   import { ref, computed, watch } from 'vue'
-  import { usePageCache } from '../composables/usePageCache'
+  import { getContentEntries } from '../composables/useContentIndex'
 
   type PesquisaCard = {
     title: string
@@ -143,8 +135,17 @@
   }
 
   const searchQuery = ref('')
-  const pesquisas = ref<PesquisaCard[]>([])
-  const isLoading = ref(true)
+  const pesquisas = ref<PesquisaCard[]>(
+    getContentEntries('pesquisa')
+      .map(entry => ({
+        title: entry.title || 'Sem título',
+        description: entry.description,
+        year: entry.year,
+        image: entry.cover,
+        link: entry.path,
+      }))
+      .sort((a, b) => a.title.localeCompare(b.title, 'pt-BR'))
+  )
 
   const PAGE_SIZE = 6
   const currentPage = ref(1)
@@ -186,35 +187,6 @@
   const visiblePesquisas = computed(() => {
     const start = (currentPage.value - 1) * PAGE_SIZE
     return filteredPesquisas.value.slice(start, start + PAGE_SIZE)
-  })
-
-  const { cache, loaded: cacheLoaded, getByPrefix, whenReady } = usePageCache()
-
-  function buildPesquisas() {
-    const pages = getByPrefix('/pesquisas/')
-    const list: PesquisaCard[] = []
-    for (const page of pages) {
-      const fm = page.frontmatter || {}
-      if (fm.layout === 'DetailProject' || fm.type === 'pesquisa') {
-        list.push({
-          title: page.title || fm.title || 'Sem título',
-          description: fm.description || '',
-          year: fm.year || '',
-          image: fm.cover || '',
-          link: page.path,
-        })
-      }
-    }
-    list.sort((a, b) => a.title.localeCompare(b.title, 'pt-BR'))
-    pesquisas.value = list
-    isLoading.value = false
-  }
-
-  // Carrega quando o cache estiver pronto
-  whenReady().then(() => buildPesquisas())
-
-  watch(cache, () => {
-    if (cacheLoaded.value) buildPesquisas()
   })
 
   function goToPage(page: number) {
