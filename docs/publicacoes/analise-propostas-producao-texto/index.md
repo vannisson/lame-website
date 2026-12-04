@@ -10,6 +10,7 @@ authors: >
 
 conference: 'UFAL — Mestrado'
 year: '2016'
+description: 'A produção de textos em livros didáticos de português (doravante LDP) das séries iniciais do Ensino Fundamental foi o objeto de estudo desta pesquisa que se…'
 
 download: ''
 sourceUrl: 'http://www.repositorio.ufal.br/jspui/handle/riufal/2917'
@@ -34,5 +35,3 @@ dos dados revelou que as coleções contemplam de forma satisfatória as metas e
 e estimulam os processos de planejamento, revisão e reelaboração do texto. Os dados obtidos na
 pesquisa nos ajudam a compreender como a criatividade é incentivada nos livros didáticos por meio
 das propostas de produção de texto.
-
-<PublicationDetail />

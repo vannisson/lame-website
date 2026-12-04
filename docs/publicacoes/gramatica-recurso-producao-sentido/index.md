@@ -8,6 +8,7 @@ authors: >
 
 conference: 'Pontes Editores — Capítulo de livro'
 year: '2024'
+description: 'Capítulo publicado no livro "Escrita Colaborativa na sala de aula" (Pontes Editores, 2024). Tradução de Eduardo Calil e Mayara Cordeiro. Autoria: Debra Myhill.'
 
 download: ''
 sourceUrl: ''
@@ -15,5 +16,3 @@ sourceUrl: ''
 
 Capítulo publicado no livro "Escrita Colaborativa na sala de aula" (Pontes Editores, 2024). Tradução
 de Eduardo Calil e Mayara Cordeiro.
-
-<PublicationDetail />

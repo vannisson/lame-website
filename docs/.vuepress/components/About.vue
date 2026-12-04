@@ -4,9 +4,9 @@
 
     <!-- ============ HERO / NOSSA HISTÓRIA ============ -->
     <section class="hero">
-      <v-row class="hero-row" no-gutters align="center" justify="space-between">
+      <div class="hero-row">
         <!-- Imagem (esquerda) -->
-        <v-col cols="12" md="6" class="hero-image-col">
+        <div class="hero-image-col">
           <div class="hero-slider">
             <v-carousel
               v-model="historyIndex"
@@ -27,10 +27,10 @@
               </v-carousel-item>
             </v-carousel>
           </div>
-        </v-col>
+        </div>
 
         <!-- Card de texto (direita) -->
-        <v-col cols="12" md="6" class="hero-text-col m-0">
+        <div class="hero-text-col">
           <div class="hero-card">
             <h1 class="hero-title">Nossa História</h1>
 
@@ -43,13 +43,13 @@
               escolar ao longo de mais de três décadas.
             </p>
           </div>
-        </v-col>
-      </v-row>
+        </div>
+      </div>
     </section>
 
     <!-- ============ O QUE FAZEMOS ============ -->
     <section class="section section-what">
-      <v-container class="">
+      <v-container>
         <div class="card card-center">
           <h2 class="section-title center">O que fazemos?</h2>
           <p class="section-text center">
@@ -64,10 +64,8 @@
 
     <!-- ============ ONDE ESTAMOS ============ -->
     <section class="section section-where">
-      <v-row class="hero-row" no-gutters align="center" justify="space-between">
-        <!-- Imagem (esquerda ) -->
-
-        <v-col cols="12" md="6" class="hero-image-col">
+      <div class="hero-row">
+        <div class="hero-image-col">
           <div class="hero-slider">
             <v-carousel
               v-model="buildingIndex"
@@ -88,12 +86,11 @@
               </v-carousel-item>
             </v-carousel>
           </div>
-        </v-col>
+        </div>
         <!-- Card de texto (direita) -->
-
-        <v-col cols="12" md="6" class="hero-text-col">
+        <div class="hero-text-col">
           <div class="hero-card">
-            <h1 class="hero-title">Onde estamos?</h1>
+            <h2 class="hero-title">Onde estamos?</h2>
 
             <p class="hero-text">
               Estamos no campus da Universidade Federal de Alagoas (FALE/CEPEL), onde acolhemos
@@ -102,13 +99,13 @@
               coleta, observação e formação continuada, conectando ensino, pesquisa e extensão.
             </p>
           </div>
-        </v-col>
-      </v-row>
+        </div>
+      </div>
     </section>
 
     <!-- ============ COMO CHEGAR ============ -->
     <section class="section section-how">
-      <v-container class="">
+      <v-container>
         <div class="card card-how">
           <h2 class="section-title center">Como chegar?</h2>
 
@@ -117,8 +114,8 @@
               <iframe
                 class="map-frame"
                 src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3934.4629363887884!2d-35.77555282422561!3d-9.555301800530039!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x7014830d0d086a9%3A0xfc0c8c19056a9619!2sFALE%2FUFAL%20-%20Faculdade%20de%20Letras!5e0!3m2!1spt-BR!2sbr!4v1764984590488!5m2!1spt-BR!2sbr"
-                style="border: 0"
-                allowfullscreen=""
+                title="Mapa: FALE/UFAL — Faculdade de Letras, Maceió"
+                allowfullscreen
                 loading="lazy"
                 referrerpolicy="no-referrer-when-downgrade"
               ></iframe>
@@ -171,9 +168,8 @@
 
   const historyIndex = ref(0)
   const buildingSlides = [
-    { src: '/imgs/about/fale01.jpg', alt: 'FALE - Vista 1' },
-    { src: '/imgs/about/fale02.webp', alt: 'FALE - Vista 2' },
-    // { src: '/imgs/about/fale03.png', alt: 'FALE - Vista 3' },
+    { src: '/imgs/about/fale01.jpg', alt: 'Prédio da Faculdade de Letras (FALE/UFAL)' },
+    { src: '/imgs/about/fale02.webp', alt: 'Entrada da Faculdade de Letras (FALE/UFAL)' },
   ]
   const buildingIndex = ref(0)
 </script>
@@ -219,61 +215,51 @@
     padding-bottom: 80px;
   }
 
-  .hero-container {
-    width: 100%;
-    display: flex;
-    align-items: center;
-  }
-
+  /*
+   * Imagem à esquerda (com respiro da borda) e card de texto encostado na
+   * borda direita. Grade em vez de v-row/v-col: antes a imagem tinha altura
+   * fixa e encostava na borda esquerda entre 960 e 1440px.
+   */
   .hero-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(1.5rem, 3vw, 3rem);
     width: 100%;
-    align-items: center !important;
-    margin: 0 !important;
-  }
-
-  .hero-gradient-top {
-    position: absolute;
-    inset: 0 0 auto 0;
-    height: 120px;
-    background: linear-gradient(to bottom, #ffffff, rgba(255, 255, 255, 0));
-    pointer-events: none;
-  }
-
-  .hero-gradient-bottom {
-    position: absolute;
-    inset: auto 0 0 0;
-    height: 140px;
-    background: linear-gradient(to top, #f5f7fa, rgba(245, 247, 250, 0));
-    pointer-events: none;
+    padding-left: max(clamp(1rem, 4vw, 3rem), calc((100vw - 1600px) / 2));
   }
 
   .hero-image-col {
     display: flex;
     justify-content: center;
     align-items: center;
+    min-width: 0;
     z-index: 1;
   }
 
   .hero-slider {
     width: 100%;
-    max-width: 760px;
+    max-width: 820px;
     display: flex;
     flex-direction: column;
   }
 
   .hero-carousel {
+    width: 100%;
+    height: auto !important;
+    aspect-ratio: 16 / 9;
     border-radius: 32px;
     overflow: hidden;
     box-shadow: 0 22px 48px rgba(0, 0, 0, 0.18);
-    min-height: 0;
-    height: clamp(340px, 32vw, 440px) !important;
-    max-height: 440px;
-    aspect-ratio: 16 / 9;
+  }
+
+  .hero-carousel :deep(.v-window__container),
+  .hero-carousel :deep(.v-window-item),
+  .hero-carousel :deep(.v-carousel-item) {
+    height: 100%;
   }
 
   .hero-figure {
-    border-radius: 32px;
-    max-height: 520px;
     width: 100%;
     height: 100%;
     object-fit: cover;
@@ -285,62 +271,31 @@
     bottom: 10px;
   }
 
+  /* Indicadores discretos: os padrões do Vuetify cobriam boa parte da foto no celular. */
   :deep(.v-carousel__controls .v-btn) {
+    width: 24px;
+    height: 24px;
+    margin: 0 2px;
     color: #ffffff !important;
-    opacity: 0.9;
+    opacity: 0.7;
+  }
+
+  :deep(.v-carousel__controls .v-btn .v-icon) {
+    font-size: 10px;
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45));
   }
 
   :deep(.v-carousel__controls .v-btn.v-btn--active) {
     opacity: 1;
   }
 
-  .section-where .hero-figure {
-    max-width: 720px;
-    max-height: 440px;
-  }
-
-  .hero-thumbs {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
-    gap: 10px;
-  }
-
-  .hero-thumb {
-    border: 2px solid transparent;
-    padding: 0;
-    border-radius: 16px;
-    overflow: hidden;
-    cursor: pointer;
-    aspect-ratio: 16 / 9;
-    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.12);
-    transition:
-      box-shadow 0.2s ease,
-      border-color 0.2s ease,
-      opacity 0.2s ease;
-    display: block;
-    width: 100%;
-  }
-
-  .hero-thumb:hover {
-    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.16);
-  }
-
-  .hero-thumb.active {
-    border-color: #2563eb;
-    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.16);
-  }
-
-  .hero-thumb :deep(img) {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
   .hero-text-col {
     display: flex;
     align-items: flex-start;
+    min-width: 0;
     background-color: white;
     border-radius: 48px 0 0 48px;
+    box-shadow: 0 22px 48px rgba(0, 0, 0, 0.08);
   }
 
   .hero-card {
@@ -358,6 +313,8 @@
   }
 
   .hero-title {
+    padding: 0;
+    border: 0;
     font-weight: 800;
     font-size: clamp(2.4rem, 3vw + 1rem, 3.1rem);
     line-height: 1.1;
@@ -400,19 +357,13 @@
   }
 
   .section-title {
+    padding: 0;
+    border: 0;
     font-weight: 800;
     font-size: clamp(2.4rem, 3vw + 1rem, 3.1rem);
     line-height: 1.2;
     color: #0a0e1c;
     margin: 0 0 1.25rem;
-  }
-
-  .section-subtitle {
-    font-weight: 800;
-    font-size: clamp(1.8rem, 2vw + 0.6rem, 2.1rem);
-    line-height: 1.2;
-    color: #0a0e1c;
-    margin: 0 0 1rem;
   }
 
   .section-text {
@@ -444,38 +395,6 @@
     background: transparent; /* deixa o parallax aparecer nas laterais */
   }
 
-  .card-where {
-    max-width: 1200px;
-    margin-inline: auto;
-    background: #ffffff;
-    border-radius: 48px;
-    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.18);
-    padding: clamp(2.5rem, 4vw, 3rem);
-  }
-
-  .where-row {
-    width: 100%;
-    align-items: center !important;
-    gap: clamp(2rem, 4vw, 4rem);
-  }
-
-  .where-text-col {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-  }
-
-  .where-image-col {
-    display: flex;
-    justify-content: flex-end;
-  }
-
-  .where-image {
-    border-radius: 32px;
-    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.12);
-    overflow: hidden;
-  }
-
   /* ========== COMO CHEGAR (faixa branca 100%) ========== */
 
   .section-how {
@@ -504,6 +423,7 @@
   }
 
   .map-frame {
+    display: block;
     width: 100%;
     height: 32rem;
     border: 0;
@@ -520,7 +440,7 @@
 
   /* ========== RESPONSIVO ========== */
 
-  @media (max-width: 959px) {
+  @media (max-width: 1099px) {
     .about-page {
       background-color: #f6f6f6;
     }
@@ -531,7 +451,8 @@
       width: 100%;
       height: auto;
       margin-bottom: 0;
-      background-size: auto 100svh;
+      /* Cobre toda a largura (antes sobravam faixas laterais no tablet). */
+      background-size: 100% auto;
       background-repeat: repeat-y;
       transform: none;
     }
@@ -540,13 +461,10 @@
       padding: 112px clamp(1rem, 4vw, 2rem) 48px;
     }
 
-    .hero-container {
-      align-items: flex-end;
-    }
-
     .hero-row {
-      flex-direction: column;
+      grid-template-columns: minmax(0, 1fr);
       gap: 1.25rem;
+      padding-left: 0;
     }
 
     .hero-image-col,
@@ -557,13 +475,8 @@
       padding: 0 !important;
     }
 
-    .hero-figure {
-      max-height: 420px;
-      margin-bottom: 0;
-    }
-
     .hero-slider {
-      max-width: 620px;
+      max-width: 100%;
     }
 
     .hero-text-col {
@@ -581,13 +494,6 @@
       padding-inline: clamp(1rem, 4vw, 2rem);
     }
 
-    .where-row {
-      flex-direction: column;
-    }
-
-    .where-image-col {
-      justify-content: center;
-    }
   }
 
   @media (max-width: 600px) {
@@ -597,11 +503,6 @@
     }
 
     .hero-carousel {
-      height: clamp(220px, 60vw, 300px) !important;
-      border-radius: 22px;
-    }
-
-    .hero-figure {
       border-radius: 22px;
     }
 
@@ -635,10 +536,6 @@
 
     .section-text {
       max-width: 100%;
-    }
-
-    .hero-thumb {
-      height: 72px;
     }
 
     .map-card {

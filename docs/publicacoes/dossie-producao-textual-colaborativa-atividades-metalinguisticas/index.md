@@ -8,6 +8,7 @@ authors: >
 
 conference: 'Revista Leitura — Dossiê temático'
 year: '2025'
+description: 'Dossiê temático publicado na Revista Leitura (2025), organizado por Eduardo Calil, Cristina Felipeto e Luís Filipe Barbeiro.'
 
 download: ''
 sourceUrl: ''
@@ -15,5 +16,3 @@ sourceUrl: ''
 
 Dossiê temático publicado na Revista Leitura (2025), organizado por Eduardo Calil, Cristina Felipeto
 e Luís Filipe Barbeiro.
-
-<PublicationDetail />

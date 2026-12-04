@@ -10,11 +10,10 @@ authors: >
 
 conference: 'Web of Conferences'
 year: '2024'
+description: 'Artigo publicado no Web of Conferences (2024). Autoria: Eduardo Calil, Véronique Paolacci e Cristina Felipeto.'
 
 download: ''
 sourceUrl: ''
 ---
 
 Artigo publicado no Web of Conferences (2024).
-
-<PublicationDetail />

@@ -8,6 +8,7 @@ authors: >
 
 conference: 'UFAL — Mestrado'
 year: '2014'
+description: 'Esta pesquisa propõe a criação de uma metodologia própria para a análise da criatividade em manuscritos de alunos recém-alfabetizados. Para isso…'
 
 download: ''
 sourceUrl: 'https://www.repositorio.ufal.br/handle/123456789/13245'
@@ -36,5 +37,3 @@ de acordo com os critérios estabelecidos pela literatura, e que atingiram maior
 critérios de intertextualidade definidos na pesquisa. Os resultados apontaram a proporção de 65% de
 critérios de intertextualidade. As reflexões sobre os dados e sobre os resultados obtidos apontaram
 para a apresentação de uma proposta de definição de criatividade.
-
-<PublicationDetail />

@@ -8,11 +8,10 @@ authors: >
 
 conference: 'Revista Linguagem em Foco'
 year: '2023'
+description: 'Artigo publicado na Revista Linguagem em Foco (2023). Autoria: Karolynne Kaya Maria Amorim Moura, Eduardo Calil e Kariny Louizy Amorim da Rocha Vanderlei.'
 
 download: ''
 sourceUrl: ''
 ---
 
 Artigo publicado na Revista Linguagem em Foco (2023).
-
-<PublicationDetail />

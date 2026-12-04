@@ -8,6 +8,7 @@ authors: >
 
 conference: 'Pontes Editores — Livro'
 year: '2024'
+description: 'Livro publicado pela Pontes Editores (2024), organizado por Eduardo Calil, Cristina Felipeto e Catherine Boré.'
 
 download: ''
 sourceUrl: ''
@@ -15,5 +16,3 @@ sourceUrl: ''
 
 Livro publicado pela Pontes Editores (2024), organizado por Eduardo Calil, Cristina Felipeto e
 Catherine Boré.
-
-<PublicationDetail />

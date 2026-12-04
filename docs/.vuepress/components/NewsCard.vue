@@ -1,103 +1,43 @@
-<template>
-  <v-card class="news-card" elevation="4">
-    <v-img v-if="image" :src="image" height="220" class="news-image" cover loading="lazy">
-      <div class="news-chip" :style="chipStyle">
-        <v-icon class="chip-icon">{{ chipIcon }}</v-icon>
-        <span class="chip-text">{{ category }}</span>
-      </div>
-    </v-img>
+<script setup lang="ts">
+  import { computed } from 'vue'
+  import { BRAND, getContentType } from '../theme/contentTypes'
+  import CoverPlaceholder from './CoverPlaceholder.vue'
 
-    <div v-else class="news-image news-placeholder" :style="placeholderStyle">
-      <v-icon size="52" color="#ffffff99">{{ placeholderIcon }}</v-icon>
-      <div class="news-chip" :style="chipStyle">
-        <v-icon class="chip-icon">{{ chipIcon }}</v-icon>
-        <span class="chip-text">{{ category }}</span>
-      </div>
+  const props = defineProps<{
+    to: string
+    type: string
+    title: string
+    description?: string
+    image?: string
+    date?: string
+  }>()
+
+  const config = computed(() => getContentType(props.type))
+  const color = computed(() => config.value?.color ?? BRAND.blue)
+</script>
+
+<template>
+  <v-card class="news-card" elevation="4" :to="to" :style="{ '--card-color': color }">
+    <div class="news-image" :class="{ 'news-placeholder': !image }">
+      <v-img v-if="image" :src="image" alt="" height="220" cover loading="lazy" />
+      <CoverPlaceholder v-else :color="color" :icon="config?.placeholderIcon" />
+
+      <span class="news-chip">
+        <v-icon class="chip-icon" aria-hidden="true">{{ config?.icon }}</v-icon>
+        <span class="chip-text">{{ config?.label ?? 'Conteúdo' }}</span>
+      </span>
     </div>
 
     <div class="news-content">
-      <h3 class="news-title" :title="title">{{ title }}</h3>
-      <hr class="news-divider" :style="dividerStyle" />
+      <p class="news-title" role="heading" aria-level="3" :title="title">{{ title }}</p>
+      <hr class="news-divider" />
       <p class="news-text">{{ description }}</p>
-
       <div class="news-footer">
         <span class="news-date">{{ date }}</span>
       </div>
     </div>
   </v-card>
 </template>
-
-<script>
-  export default {
-    name: 'NewsCard',
-    props: {
-      image: String,
-      category: String,
-      categoryColor: { type: String, default: 'default' },
-      title: String,
-      description: String,
-      date: String,
-    },
-
-    computed: {
-      chipIcon() {
-        const norm = this.category
-          .toLowerCase()
-          .normalize('NFD')
-          .replace(/\p{Diacritic}/gu, '')
-
-        if (norm.includes('material')) return 'mdi-file-document-multiple-outline'
-        if (norm.includes('video') || norm.includes('vídeo')) return 'mdi-play-circle'
-        if (norm.includes('noticia') || norm.includes('notícia'))
-          return 'mdi-newspaper-variant-outline'
-
-        return 'mdi-file-document-outline'
-      },
-
-      chipStyle() {
-        const colorMap = {
-          video: '#2563eb',
-          notice: '#ca8a04',
-          material: '#0891b2',
-          default: '#2563eb',
-        }
-        return { background: colorMap[this.categoryColor] || colorMap.default }
-      },
-
-      placeholderIcon() {
-        const norm = this.category
-          .toLowerCase()
-          .normalize('NFD')
-          .replace(/\p{Diacritic}/gu, '')
-
-        if (norm.includes('material')) return 'mdi-folder-open-outline'
-        if (norm.includes('video')) return 'mdi-filmstrip'
-        if (norm.includes('noticia')) return 'mdi-newspaper-variant-outline'
-        return 'mdi-file-document-outline'
-      },
-
-      placeholderStyle() {
-        const colorMap = {
-          video: '#2563eb',
-          notice: '#ca8a04',
-          material: '#0891b2',
-          default: '#9ca3af',
-        }
-        return { background: colorMap[this.categoryColor] || colorMap.default }
-      },
-
-      dividerStyle() {
-        const colorMap = {
-          video: '#2563eb',
-          notice: '#ca8a04',
-          material: '#0891b2',
-          default: '#2563eb',
-        }
-        return { borderColor: colorMap[this.categoryColor] || colorMap.default }
-      },
-    },
-  }
-</script>
 
 <style scoped>
   /* ---------------- CHIP ---------------- */
@@ -106,8 +46,9 @@
     top: 12px;
     left: 12px;
 
-    background: #2563eb; /* default — overridden by :style */
-    color: #ffffff; /* texto branco */
+    z-index: 1;
+    background: var(--card-color);
+    color: #fff;
 
     display: inline-flex;
     align-items: center;
@@ -152,7 +93,8 @@
     text-decoration: none !important;
   }
 
-  .news-card:hover {
+  .news-card:hover,
+  .news-card:focus-visible {
     transform: translateY(-4px);
     box-shadow: 0 10px 22px rgba(0, 0, 0, 0.15);
   }
@@ -170,29 +112,14 @@
     position: relative;
   }
 
-  /* Garante que a imagem interna preencha exatamente a caixa */
-  .news-image .v-image__image {
-    object-fit: cover !important;
-    width: 100%;
-    height: 100%;
-  }
-
-  /* Garante que o wrapper do Vuetify não expanda */
-  .news-image .v-responsive__sizer {
-    padding-bottom: 0 !important;
-    height: 100% !important;
-  }
-
   /* ---------------- PLACEHOLDER (sem imagem) ---------------- */
-  .news-placeholder {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    position: relative;
+  /* Sem capa, o fundo já tem a cor da seção: o chip escurece para continuar legível. */
+  .news-placeholder .news-chip {
+    background: color-mix(in srgb, var(--card-color) 70%, #000);
   }
 
-  .news-placeholder .v-icon {
-    text-decoration: none !important;
+  .news-placeholder {
+    background: var(--card-color);
   }
 
   /* ---------------- CONTENT ---------------- */
@@ -202,6 +129,9 @@
 
   /* ---------------- TITLE ---------------- */
   .news-title {
+    padding: 0;
+    border: 0;
+    margin-top: 0;
     font-weight: 800;
     font-size: 1.05rem;
     line-height: 1.35;
@@ -223,7 +153,7 @@
 
   .news-divider {
     border: none;
-    border-top: 2.5px solid #2563eb;
+    border-top: 2.5px solid var(--card-color);
     opacity: 0.4;
     margin: 0.4rem 0 0.5rem;
     width: 100%;

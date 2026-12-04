@@ -6,7 +6,14 @@
       <!-- LINHA SUPERIOR: Logo + Contato + Apoio -->
       <div class="footer-top">
         <div class="footer-brand">
-          <img src="/imgs/footer/icon_lame_white.svg" alt="LAME" class="brand-logo" />
+          <img
+            src="/imgs/brand/lame-mark-white.webp"
+            alt="LAME — Laboratório do Manuscrito Escolar"
+            class="brand-logo"
+            width="152"
+            height="100"
+            loading="lazy"
+          />
         </div>
 
         <div class="footer-contact">
@@ -32,14 +39,20 @@
           <p class="contact-label">Apoio</p>
           <div class="support-logos">
             <img
-              src="/imgs/footer/icon_ufal.svg"
-              alt="UFAL"
+              src="/imgs/footer/ufal.webp"
+              width="30"
+              height="48"
+              alt="Universidade Federal de Alagoas (UFAL)"
               class="support-logo support-logo--ufal"
+              loading="lazy"
             />
             <img
-              src="/imgs/footer/icon_cnpq.svg"
+              src="/imgs/footer/cnpq.webp"
+              width="110"
+              height="34"
               alt="CNPq"
               class="support-logo support-logo--cnpq"
+              loading="lazy"
             />
           </div>
         </div>
@@ -49,16 +62,11 @@
       <hr class="footer-divider" />
 
       <!-- LINHA INFERIOR: Links de navegação -->
-      <nav class="footer-nav" aria-label="Links principais">
-        <RouterLink to="/" class="footer-link">Início</RouterLink>
-        <RouterLink to="/about/" class="footer-link">Quem somos</RouterLink>
-        <RouterLink to="/pesquisadores/" class="footer-link">Pesquisadores</RouterLink>
-        <RouterLink to="/pesquisas/" class="footer-link">Pesquisas</RouterLink>
-        <RouterLink to="/publicacoes/" class="footer-link">Publicações</RouterLink>
-        <RouterLink to="/videos/" class="footer-link">Vídeos</RouterLink>
-        <RouterLink to="/noticias/" class="footer-link">Notícias</RouterLink>
-        <RouterLink to="/materiais/" class="footer-link">Materiais</RouterLink>
-        <a href="/admin/" class="footer-link">Admin</a>
+      <nav class="footer-nav" aria-label="Links do rodapé">
+        <RouterLink v-for="link in links" :key="link.to" :to="link.to" class="footer-link">
+          {{ link.label }}
+        </RouterLink>
+        <a href="/admin/" class="footer-link" rel="nofollow">Admin</a>
       </nav>
 
       <p class="footer-credits">
@@ -72,8 +80,17 @@
   </v-footer>
 </template>
 
-<script setup>
-  import { RouterLink } from 'vue-router'
+<script setup lang="ts">
+  const links = [
+    { label: 'Início', to: '/' },
+    { label: 'Quem somos', to: '/about/' },
+    { label: 'Pesquisadores', to: '/pesquisadores/' },
+    { label: 'Pesquisas', to: '/pesquisas/' },
+    { label: 'Publicações', to: '/publicacoes/' },
+    { label: 'Vídeos', to: '/videos/' },
+    { label: 'Notícias', to: '/noticias/' },
+    { label: 'Materiais', to: '/materiais/' },
+  ]
 </script>
 
 <style scoped>
@@ -136,6 +153,7 @@
 
   .contact-block p {
     margin: 0;
+    overflow-wrap: anywhere;
     font-size: 0.875rem;
     line-height: 1.6;
     color: rgba(255, 255, 255, 0.85);
@@ -260,9 +278,19 @@
 
   @media (max-width: 600px) {
     .footer-nav {
-      flex-direction: column;
-      align-items: center;
-      gap: 0.4rem;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.25rem 1rem;
+      text-align: center;
+    }
+
+    .footer-link {
+      display: block;
+      padding: 0.35rem 0;
+    }
+
+    .footer-contact {
+      gap: 1.25rem;
     }
   }
 </style>

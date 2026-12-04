@@ -10,6 +10,7 @@ authors: >
 
 conference: 'UFAL — Mestrado'
 year: '2014'
+description: 'A partir de um campo de investigação interdisciplinar envolvendo a Crítica Genética, a Linguística da Enunciação e a Didática da Escrita, este trabalho visa…'
 
 download: ''
 sourceUrl: 'http://www.repositorio.ufal.br/jspui/handle/riufal/5010'
@@ -35,5 +36,3 @@ momento de aprendizagem em que as alunas se encontram. Houve ainda na D2 uma que
 ao longo dos 16 processos, indicando alguma perda na qualidade da interação. Por fim, destacamos que
 a ROC representa o modo como os alunos estão pensando o texto em curso e o modo como,
 espontaneamente e em tempo real, constituem as operações metalinguísticas e textuais.
-
-<PublicationDetail />

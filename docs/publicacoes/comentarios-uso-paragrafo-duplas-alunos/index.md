@@ -10,11 +10,10 @@ authors: >
 
 conference: 'Pontes Editores — Capítulo de livro'
 year: '2024'
+description: 'Capítulo publicado no livro "Escrita Colaborativa na sala de aula" (Pontes Editores, 2024). Autoria: Maria Hozanete Alves de Lima e Carlos César de Oliveira Correia.'
 
 download: ''
 sourceUrl: ''
 ---
 
 Capítulo publicado no livro "Escrita Colaborativa na sala de aula" (Pontes Editores, 2024).
-
-<PublicationDetail />

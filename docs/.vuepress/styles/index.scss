@@ -1,4 +1,43 @@
 /*
+ * Estilos globais do site.
+ *
+ * Os componentes controlam o próprio layout; aqui ficam apenas os tokens da
+ * marca, os resets do tema padrão do VuePress e utilitários compartilhados.
+ */
+
+:root {
+  --lame-orange: #f68700;
+  --lame-green: #56b057;
+  --lame-blue: #2563eb;
+  --lame-rose: #e0315f;
+  --lame-violet: #8e4ec6;
+  --lame-navy: #003b52;
+  --lame-ink: #0a0e1c;
+  --lame-surface: #f6f6f6;
+
+  /* Altura da navbar fixa: usada para compensar âncoras e o topo das páginas. */
+  --lame-header-height: 120px;
+}
+
+@media (max-width: 960px) {
+  :root {
+    --lame-header-height: 96px;
+  }
+}
+
+html {
+  scroll-padding-top: calc(var(--lame-header-height) + 1rem);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: 'Poppins', sans-serif;
+  background-color: var(--lame-surface);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/*
  * Remove o container editorial do tema padrão.
  *
  * VuePress beta usava `.theme-default-content` e `.page`; nas versões RC,
@@ -16,7 +55,6 @@
   line-height: unset !important;
 }
 
-/* Remove o espaçamento e a largura editorial do wrapper de página. */
 .page,
 .vp-page {
   width: 100% !important;
@@ -31,11 +69,107 @@
   padding: 0 !important;
 }
 
-body {
-  font-family: 'Poppins', sans-serif;
-  background-color: #f6f6f6;
+.back-to-top,
+.vp-back-to-top-button {
+  display: none !important;
 }
 
-.back-to-top {
-  display: none !important;
+/* Barra de rolagem na identidade do site: trilho transparente e polegar laranja. */
+html {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(246, 135, 0, 0.75) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background: rgba(246, 135, 0, 0.7) padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--lame-orange) padding-box;
+}
+
+/*
+ * Páginas de detalhe: o banner/conteúdo começa logo abaixo da navbar fixa
+ * (margem própria), então o v-main não reserva o espaço de novo.
+ */
+.v-main.detail-main-root,
+.v-main.publication-main {
+  padding-top: 0 !important;
+  background: #f3f4f6;
+}
+
+/* Container padrão das listagens e páginas internas. */
+.list-container {
+  max-width: 1200px !important;
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 4vw, 2.5rem) !important;
+}
+
+/* Foco visível para navegação por teclado, sem afetar cliques de mouse. */
+:where(a, button, input, [tabindex]):focus-visible {
+  outline: 3px solid var(--lame-orange);
+  outline-offset: 2px;
+}
+
+.sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Botões do Vuetify renderizados como link (to/href) não herdam o sublinhado do tema. */
+a.v-btn,
+a.v-btn:hover,
+a.v-btn *,
+a.v-card,
+a.v-card * {
+  text-decoration: none !important;
+}
+
+/* Celular: alvos de toque com pelo menos ~40px de altura. */
+@media (max-width: 600px) {
+  .v-btn.v-btn--size-small {
+    min-height: 40px;
+  }
+
+  /* O botão "voltar ao topo" do tema não pode cobrir os créditos do rodapé. */
+  .footer-credits {
+    padding-inline: 3.5rem;
+  }
+}
+
+/*
+ * O tema coloca um ícone "↗" em todo link externo. Nos componentes do site
+ * (chips, botões, rodapé, compartilhar) ele sobrava; só o texto em markdown o mantém.
+ */
+[vp-content] :is(a[href*='://'], a[target='_blank']):not(.markdown-body a)::after {
+  content: none !important;
 }

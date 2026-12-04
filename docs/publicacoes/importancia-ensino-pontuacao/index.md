@@ -10,6 +10,7 @@ authors: >
 
 conference: 'UFAL — Mestrado'
 year: '2023'
+description: 'Esta pesquisa investiga os métodos de ensino entre pesquisadores e professores brasileiros ao ensinar a pontuação nos anos iniciais em escolas públicas e…'
 
 download: ''
 sourceUrl: 'https://www.repositorio.ufal.br/jspui/handle/123456789/13425'
@@ -45,5 +46,3 @@ em sala, a pontuação como marca visível ao texto. Ao passo que a sociedade ev
 a refletir e construir seus próprios textos e a pontuar fará com que os alunos sejam seus próprios
 autores, impulsionando os discentes à criticidade e ao domínio das normas gramaticais aprendidas em
 sala de aula.
-
-<PublicationDetail />

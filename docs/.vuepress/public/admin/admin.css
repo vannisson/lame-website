@@ -1,0 +1,799 @@
+/*
+ * Tema do Decap CMS com a identidade visual do site do LAME.
+ *
+ * O Decap gera classes do tipo "css-1a2b3c-AppHeader": o hash muda entre
+ * versões, mas o rótulo final é estável. Por isso os seletores usam
+ * [class*='Rótulo'] e a versão do Decap fica fixada no index.html.
+ */
+
+:root {
+  --lame-orange: #f68700;
+  --lame-orange-dark: #d97400;
+  --lame-orange-soft: #fff4e5;
+  --lame-green: #56b057;
+  --lame-blue: #2563eb;
+  --lame-gold: #ca8a04;
+  --lame-rose: #e0315f;
+  --lame-violet: #8e4ec6;
+  --lame-ink: #0a0e1c;
+  --lame-navy: #003b52;
+  --lame-text: #374151;
+  --lame-muted: #6b7280;
+  --lame-border: #e5e7eb;
+  --lame-surface: #f6f6f6;
+  --lame-radius: 20px;
+  --lame-shadow: 0 10px 24px rgba(0, 0, 0, 0.06);
+  --lame-shadow-hover: 0 16px 32px rgba(0, 0, 0, 0.1);
+}
+
+/* ============ Base ============ */
+
+html,
+body,
+button,
+input,
+textarea,
+select {
+  font-family: 'Poppins', system-ui, sans-serif !important;
+}
+
+body {
+  background: var(--lame-surface) !important;
+  color: var(--lame-text);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: rgba(246, 135, 0, 0.2);
+}
+
+:focus-visible {
+  outline: 3px solid rgba(246, 135, 0, 0.45) !important;
+  outline-offset: 2px;
+}
+
+/* ============ Login ============ */
+
+/* Fundo da página de login (o container do Decap vira o próprio card). */
+body:has([class*='StyledAuthenticationPage']) {
+  background:
+    radial-gradient(circle at 12% 18%, rgba(246, 135, 0, 0.16), transparent 32%),
+    radial-gradient(circle at 88% 82%, rgba(86, 176, 87, 0.16), transparent 34%),
+    radial-gradient(circle at 85% 12%, rgba(37, 99, 235, 0.1), transparent 30%),
+    var(--lame-surface) !important;
+  background-attachment: fixed !important;
+}
+
+[class*='StyledAuthenticationPage'] {
+  box-sizing: border-box;
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center !important;
+  gap: 1rem;
+  width: min(420px, calc(100vw - 2rem));
+  height: auto !important;
+  min-height: 0 !important;
+  margin: max(1rem, calc(50vh - 220px)) auto 2rem !important;
+  padding: 2.5rem 2rem 2rem !important;
+  border-radius: 32px;
+  background: #fff !important;
+  box-shadow: 0 24px 60px rgba(10, 14, 28, 0.1);
+}
+
+[class*='StyledAuthenticationPage'] > * {
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+}
+
+[class*='StyledAuthenticationPage']::after {
+  content: 'Gerenciador de conteúdo';
+  order: 1;
+  margin-top: -0.25rem;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--lame-navy);
+}
+
+[class*='StyledAuthenticationPage'] [class*='CustomLogoImage'],
+[class*='StyledAuthenticationPage'] img {
+  width: 200px !important;
+  height: auto !important;
+  max-height: none !important;
+  margin: 0 !important;
+}
+
+/* O ícone do Decap vira o logo do LAME (o backend git-gateway ignora logo_url). */
+[class*='StyledAuthenticationPage'] [class*='PageLogoIcon'] {
+  display: block !important;
+  width: 190px !important;
+  height: 125px !important;
+  background: url('/imgs/brand/lame-mark.webp') center / contain no-repeat;
+}
+
+[class*='StyledAuthenticationPage'] [class*='PageLogoIcon'] svg,
+[class*='StyledAuthenticationPage'] [class*='CustomLogoImage'] + [class*='PageLogoIcon'] {
+  display: none !important;
+}
+
+[class*='LoginButton'] {
+  order: 2;
+  display: inline-flex !important;
+  justify-content: center;
+  text-align: center;
+  height: auto !important;
+  width: 100%;
+  max-width: 280px;
+  margin: 0.75rem 0 0 !important;
+  padding: 0.85rem 2rem !important;
+  border-radius: 999px !important;
+  background: var(--lame-orange) !important;
+  color: #fff !important;
+  font-size: 1rem !important;
+  font-weight: 700 !important;
+  box-shadow: 0 8px 20px rgba(246, 135, 0, 0.3) !important;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease !important;
+}
+
+[class*='LoginButton']:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 26px rgba(246, 135, 0, 0.38) !important;
+}
+
+[class*='GoBackButtonStyle'] {
+  position: static !important;
+  order: 3;
+  margin-top: 0.25rem !important;
+  color: var(--lame-muted) !important;
+  font-weight: 500;
+}
+
+[class*='StyledAuthenticationPage'] [class*='ErrorText'],
+[class*='StyledAuthenticationPage'] p {
+  order: 2;
+  max-width: 360px;
+  text-align: center;
+}
+
+/* ============ Cabeçalho ============ */
+
+[class*='AppHeader-css'] {
+  background: rgba(255, 255, 255, 0.92) !important;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 1px 0 var(--lame-border), 0 6px 18px rgba(0, 0, 0, 0.04) !important;
+}
+
+[class*='AppHeaderContent'] {
+  position: relative;
+  min-height: 72px !important;
+  padding-left: 120px !important;
+}
+
+/* Logo do LAME à esquerda do menu. */
+[class*='AppHeaderContent']::before {
+  content: '';
+  flex-shrink: 0;
+  position: absolute;
+  left: 24px;
+  top: 50%;
+  width: 72px;
+  height: 48px;
+  transform: translateY(-50%);
+  background: url('/imgs/brand/lame-mark.webp') center / contain no-repeat;
+}
+
+[class*='AppHeaderNavLink'],
+[class*='AppHeaderButton'] {
+  position: relative;
+  color: #002b3b !important;
+  font-weight: 500 !important;
+  opacity: 0.8;
+  transition: opacity 0.2s ease !important;
+}
+
+[class*='AppHeaderNavLink'] [class*='IconWrapper'],
+[class*='AppHeaderButton'] [class*='IconWrapper'] {
+  color: var(--lame-orange) !important;
+}
+
+[class*='AppHeaderNavLink']:hover,
+[class*='AppHeaderButton']:hover {
+  opacity: 1;
+}
+
+/* Mesmo indicador de página ativa da navbar do site. */
+[class*='AppHeaderNavLink'][aria-current='page'],
+[class*='AppHeaderNavLink'].header-link-active {
+  opacity: 1;
+  color: var(--lame-ink) !important;
+  font-weight: 600 !important;
+}
+
+[class*='AppHeaderNavLink'][aria-current='page']::after,
+[class*='AppHeaderNavLink'].header-link-active::after {
+  content: '';
+  position: absolute;
+  left: 22%;
+  right: 22%;
+  bottom: 8px;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--lame-orange);
+}
+
+/* Itens que só confundem quem edita conteúdo. */
+[class*='AppHeaderTestRepoIndicator'],
+[class*='AppHeaderSiteLink'] {
+  display: none !important;
+}
+
+[class*='AppHeaderQuickNewButton'] {
+  border-radius: 999px !important;
+  background: var(--lame-orange-soft) !important;
+  color: var(--lame-orange-dark) !important;
+  font-weight: 600 !important;
+}
+
+/* Avatar vira um botão "Sair". */
+[class*='AvatarDropdownButton'] {
+  all: unset;
+  display: inline-flex !important;
+  align-items: center;
+  padding: 6px 16px !important;
+  border: 1px solid var(--lame-border) !important;
+  border-radius: 999px !important;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--lame-navy) !important;
+  white-space: nowrap;
+}
+
+[class*='AvatarDropdownButton'] > * {
+  display: none !important;
+}
+
+[class*='AvatarDropdownButton']::after {
+  content: 'Conta';
+}
+
+[class*='AvatarDropdownButton']:hover {
+  border-color: var(--lame-orange) !important;
+  color: var(--lame-orange-dark) !important;
+}
+
+/* ============ Dropdowns ============ */
+
+[class*='DropdownList'] {
+  overflow: hidden;
+  border: 1px solid var(--lame-border) !important;
+  border-radius: 14px !important;
+  background: #fff !important;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.12) !important;
+}
+
+[class*='DropdownList'] [class*='StyledMenuItem'],
+[class*='DropdownList'] li,
+[class*='DropdownList'] a {
+  color: var(--lame-ink) !important;
+  font-size: 14px !important;
+}
+
+[class*='DropdownList'] [class*='StyledMenuItem']:hover,
+[class*='DropdownList'] [class*='StyledMenuItem']:focus {
+  background: var(--lame-orange-soft) !important;
+  color: var(--lame-orange-dark) !important;
+}
+
+/* ============ Cards (sidebar, topo da coleção, editor) ============ */
+
+[class*='SidebarContainer'],
+[class*='CollectionTopContainer'],
+[class*='NoPreviewContainer'] {
+  border: 0 !important;
+  border-radius: var(--lame-radius) !important;
+  background: #fff !important;
+  box-shadow: var(--lame-shadow) !important;
+}
+
+[class*='SidebarHeading'],
+[class*='CollectionTopHeading'] {
+  font-weight: 800 !important;
+  color: var(--lame-ink) !important;
+  letter-spacing: -0.01em;
+}
+
+[class*='CollectionTopDescription'] {
+  color: var(--lame-muted) !important;
+  line-height: 1.6;
+}
+
+/* ============ Sidebar: cada coleção com a cor da seção no site ============ */
+
+[class*='SidebarNavLink'] {
+  --section-color: var(--lame-orange);
+  position: relative;
+  /* No celular o Decap põe z-index -1 e os links somem atrás do card. */
+  z-index: 0 !important;
+  margin: 2px 8px;
+  border-radius: 12px !important;
+  border-left: 0 !important;
+  color: var(--lame-text) !important;
+  font-weight: 500;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease !important;
+}
+
+[class*='SidebarNavLink'][href$='/pesquisas'] { --section-color: var(--lame-orange); }
+[class*='SidebarNavLink'][href$='/publicacoes'] { --section-color: var(--lame-green); }
+[class*='SidebarNavLink'][href$='/videos'] { --section-color: var(--lame-blue); }
+[class*='SidebarNavLink'][href$='/noticias'] { --section-color: var(--lame-rose); }
+[class*='SidebarNavLink'][href$='/materiais'] { --section-color: var(--lame-violet); }
+
+/* Troca o ícone genérico de lápis por um marcador na cor da seção. */
+[class*='SidebarNavLink'] [class*='IconWrapper'] {
+  width: 10px !important;
+  height: 10px !important;
+  margin-right: 12px !important;
+  border-radius: 999px;
+  background: var(--section-color);
+}
+
+[class*='SidebarNavLink'] [class*='IconWrapper'] svg {
+  display: none;
+}
+
+[class*='SidebarNavLink']:hover {
+  background: #f8fafc !important;
+  color: var(--lame-ink) !important;
+}
+
+/* O rótulo "sidebarNavLinkActive" aparece em todos os links; o ativo é o aria-current. */
+[class*='SidebarNavLink'][aria-current='page'],
+[class*='SidebarNavLink'].sidebar-active {
+  background: color-mix(in srgb, var(--section-color) 12%, #fff) !important;
+  color: var(--lame-ink) !important;
+  font-weight: 600;
+}
+
+[class*='SidebarNavLink']::before {
+  display: none !important;
+}
+
+[class*='SearchInput'] {
+  border: 1px solid var(--lame-border) !important;
+  border-radius: 999px !important;
+  background: #f8fafc !important;
+  color: var(--lame-ink) !important;
+}
+
+[class*='SearchInput']:focus {
+  border-color: var(--lame-orange) !important;
+  background: #fff !important;
+  box-shadow: 0 0 0 3px rgba(246, 135, 0, 0.15) !important;
+}
+
+/* ============ Botões ============ */
+
+[class*='CollectionTopNewButton'],
+[class*='SaveButton'],
+[class*='PublishButton'],
+[class*='PublishedToolbarButton'] {
+  height: auto !important;
+  padding: 0.6rem 1.4rem !important;
+  border-radius: 999px !important;
+  font-weight: 700 !important;
+  line-height: 1.4 !important;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease,
+    filter 0.15s ease !important;
+}
+
+[class*='CollectionTopNewButton'],
+[class*='PublishButton'] {
+  border: 0 !important;
+  background: var(--lame-orange) !important;
+  color: #fff !important;
+  box-shadow: 0 6px 16px rgba(246, 135, 0, 0.28) !important;
+}
+
+[class*='CollectionTopNewButton']:hover,
+[class*='PublishButton']:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 22px rgba(246, 135, 0, 0.36) !important;
+}
+
+[class*='SaveButton'] {
+  border: 1px solid var(--lame-orange) !important;
+  background: #fff !important;
+  color: var(--lame-orange-dark) !important;
+}
+
+/* Como no sidebar, o rótulo "disabled" aparece sempre na classe: usamos o atributo. */
+[class*='SaveButton']:disabled {
+  border-color: var(--lame-border) !important;
+  color: #9ca3af !important;
+}
+
+[class*='DeleteButton'],
+[class*='StatusButton'],
+[class*='ToolbarDropdown'] > [class*='StyledDropdownButton'] {
+  border-radius: 999px !important;
+}
+
+[class*='StatusButton'] {
+  background: #fef3c7 !important;
+  color: #92400e !important;
+  font-weight: 600 !important;
+}
+
+/* ============ Lista de itens ============ */
+
+[class*='ListCard'],
+[class*='GridCard'] {
+  overflow: hidden;
+  border: 0 !important;
+  border-radius: 16px !important;
+  background: #fff !important;
+  box-shadow: var(--lame-shadow) !important;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease !important;
+}
+
+[class*='ListCard'] {
+  margin-bottom: 10px !important;
+  border-left: 4px solid transparent !important;
+}
+
+[class*='ListCard']:hover,
+[class*='GridCard']:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--lame-shadow-hover) !important;
+}
+
+[class*='ListCard']:hover {
+  border-left-color: var(--lame-orange) !important;
+}
+
+[class*='ListCardTitle'],
+[class*='CardHeading'] {
+  font-weight: 600 !important;
+  color: var(--lame-ink) !important;
+}
+
+[class*='CardSummary'],
+[class*='ListCard'] p {
+  color: var(--lame-muted) !important;
+}
+
+[class*='CollectionControlsContainer'] button,
+[class*='ViewControlsButton'],
+[class*='ControlButton'] {
+  color: var(--lame-text) !important;
+  font-weight: 500 !important;
+}
+
+[class*='ViewControlsButton'][class*='Active'] {
+  color: var(--lame-orange) !important;
+}
+
+[class*='NoEntriesMessage'],
+[class*='PaginationMessage'] {
+  color: var(--lame-muted) !important;
+}
+
+/* ============ Editor ============ */
+
+[class*='ToolbarContainer'] {
+  min-height: 72px;
+  border-bottom: 1px solid var(--lame-border) !important;
+  background: #fff !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.04) !important;
+}
+
+[class*='ToolbarSectionBackLink'] {
+  border-right: 1px solid var(--lame-border) !important;
+}
+
+[class*='ToolbarSectionBackLink']:hover {
+  background: #f8fafc !important;
+}
+
+[class*='BackArrow'] {
+  color: var(--lame-orange) !important;
+}
+
+[class*='BackCollection'] {
+  color: var(--lame-ink) !important;
+  font-weight: 600;
+}
+
+[class*='BackStatus'] {
+  border-radius: 999px !important;
+  font-size: 11px !important;
+}
+
+[class*='EditorContainer'],
+[class*='EditorContainer'] [class*='Editor'] {
+  background: var(--lame-surface) !important;
+}
+
+[class*='NoPreviewContainer'] {
+  max-width: 880px;
+  margin: 1.5rem auto 3rem !important;
+  padding: 1rem 0.5rem !important;
+}
+
+[class*='ControlContainer'] {
+  margin: 8px 0 22px !important;
+}
+
+[class*='ControlTopbar'] {
+  border: 0 !important;
+  background: transparent !important;
+}
+
+/* Alternância "Texto formatado / Markdown" na cor da marca. */
+[class*='ToggleBackground'] {
+  background: var(--lame-orange) !important;
+}
+
+[class*='ToggleHandle'] {
+  background: #fff !important;
+}
+
+/* Rótulo do campo: discreto, no tom do texto do site. */
+[class*='FieldLabel'] {
+  padding: 0 0 6px !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: var(--lame-navy) !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* Campos de texto, listas e markdown. */
+[class*='ControlContainer'] > input,
+[class*='ControlContainer'] > textarea,
+[class*='ControlContainer'] input[class^='css-'],
+[class*='TextControl'],
+[class*='ControlContainer'] [class*='EditorControlBar'] + div,
+[class*='ControlContainer'] .react-datetime-picker,
+[class*='ControlContainer'] > div[class^='css-']:not([class*='ControlTopbar']):not([class*='ControlHint']) {
+  border: 1px solid var(--lame-border) !important;
+  border-radius: 14px !important;
+  background: #fff !important;
+  box-shadow: none !important;
+  color: var(--lame-ink) !important;
+  font-size: 15px !important;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease !important;
+}
+
+[class*='ControlContainer']:focus-within > input,
+[class*='ControlContainer']:focus-within > textarea,
+[class*='ControlContainer']:focus-within [class*='TextControl'],
+[class*='ControlContainer']:focus-within > div[class^='css-']:not([class*='ControlTopbar']):not([class*='ControlHint']) {
+  border-color: var(--lame-orange) !important;
+  box-shadow: 0 0 0 3px rgba(246, 135, 0, 0.15) !important;
+}
+
+[class*='ControlContainer']:focus-within [class*='FieldLabel'] {
+  color: var(--lame-orange-dark) !important;
+}
+
+/* Campo com erro de validação. */
+[class*='ControlContainer']:has([class*='ControlErrorsList']) > input,
+[class*='ControlContainer']:has([class*='ControlErrorsList']) [class*='TextControl'] {
+  border-color: #ea580c !important;
+  box-shadow: 0 0 0 3px rgba(234, 88, 12, 0.12) !important;
+}
+
+[class*='ControlHint'] {
+  margin-top: 6px !important;
+  color: var(--lame-muted) !important;
+  font-size: 12.5px !important;
+  line-height: 1.5;
+}
+
+[class*='ControlErrorsList'],
+[class*='ControlErrorsList'] li {
+  color: #c2410c !important;
+  font-weight: 500;
+}
+
+/* Barra de ferramentas do editor de texto. */
+[class*='ToolbarContainer'] + * [class*='EditorControlBar'],
+[class*='EditorControlBar'] {
+  border-radius: 14px 14px 0 0 !important;
+}
+
+[class*='ToolbarButton']:not([class*='SaveButton']) {
+  border-radius: 10px !important;
+}
+
+/* Botões de arquivo/imagem. */
+[class*='FileWidgetButton'],
+[class*='ImageWidgetButton'] {
+  border-radius: 999px !important;
+  background: var(--lame-orange-soft) !important;
+  color: var(--lame-orange-dark) !important;
+  font-weight: 600 !important;
+}
+
+[class*='FileWidgetButton']:hover,
+[class*='ImageWidgetButton']:hover {
+  background: var(--lame-orange) !important;
+  color: #fff !important;
+}
+
+/* ============ Fluxo editorial ============ */
+
+[class*='WorkflowTop'] {
+  border-radius: var(--lame-radius) !important;
+  box-shadow: var(--lame-shadow) !important;
+}
+
+[class*='ColumnHeader'] {
+  border: 0 !important;
+  border-radius: 12px !important;
+  color: #fff !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.02em;
+}
+
+/* Colunas: Rascunhos (dourado), Em revisão (azul), Prontos (verde). */
+[class*='WorkflowListContainer'] > div:nth-child(1) [class*='ColumnHeader'] {
+  background: var(--lame-gold) !important;
+}
+
+[class*='WorkflowListContainer'] > div:nth-child(2) [class*='ColumnHeader'] {
+  background: var(--lame-blue) !important;
+}
+
+[class*='WorkflowListContainer'] > div:nth-child(3) [class*='ColumnHeader'] {
+  background: var(--lame-green) !important;
+}
+
+[class*='WorkflowTopHeading'] {
+  font-weight: 800 !important;
+  color: var(--lame-ink) !important;
+}
+
+[class*='WorkflowTop'] [class*='StyledDropdownButton'],
+[class*='CollectionTop'] [class*='StyledDropdownButton'] {
+  border-radius: 999px !important;
+  background: var(--lame-orange) !important;
+  color: #fff !important;
+  font-weight: 700 !important;
+}
+
+[class*='CardCollection'] {
+  color: var(--lame-orange-dark) !important;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+[class*='WorkflowCardContainer'] {
+  border-radius: 14px !important;
+  box-shadow: var(--lame-shadow) !important;
+}
+
+[class*='WorkflowCard'] h2,
+[class*='CardTitle'] {
+  color: var(--lame-ink) !important;
+  font-weight: 600 !important;
+}
+
+/* ============ Biblioteca de mídia ============ */
+
+[class*='StyledModal'],
+[class*='MediaLibraryModal'] {
+  border-radius: 24px !important;
+}
+
+[class*='CardImageWrapper'],
+[class*='MediaLibraryCard'] {
+  border-radius: 14px !important;
+}
+
+/* ============ Notificações ============ */
+
+.notif__container [class*='Toast'],
+[class*='ToastContainer'] > div {
+  border-radius: 14px !important;
+  font-family: 'Poppins', sans-serif !important;
+}
+
+/* ============ Responsivo ============ */
+
+@media (max-width: 800px) {
+  /* O editor do Decap tem largura mínima de 800px: no celular os campos vazavam. */
+  [class*='EditorContainer'],
+  [class*='EditorContainer'] [class*='Editor'],
+  [class*='NoPreviewContainer'],
+  [class*='ControlPaneContainer'],
+  [class*='PreviewPaneContainer'] {
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+
+  [class*='NoPreviewContainer'] {
+    margin: 0.75rem !important;
+    padding: 0.5rem 0 !important;
+  }
+
+  [class*='ControlPaneContainer'] {
+    padding: 0 0.75rem !important;
+  }
+
+  /* Barra superior do editor (o markdown também tem um "ToolbarContainer"). */
+  [class*='EditorContainer'] > [class*='ToolbarContainer'] {
+    min-width: 0 !important;
+    overflow-x: auto;
+  }
+
+  /* Barra de formatação do texto e campo de data quebram linha em vez de vazar. */
+  [class*='ControlContainer'] [class*='ToolbarContainer'],
+  [class*='ControlContainer'] div:has(> input[type='date']),
+  [class*='ControlContainer'] div:has(> input[type='datetime-local']) {
+    flex-wrap: wrap !important;
+    row-gap: 6px;
+    height: auto !important;
+    min-height: 0 !important;
+  }
+
+  [class*='ToolbarSectionBackLink'] {
+    padding: 0 12px !important;
+  }
+
+  [class*='BackCollection'] {
+    font-size: 13px;
+    line-height: 1.25;
+  }
+
+  [class*='AppHeaderContent'] {
+    padding-left: 12px !important;
+  }
+
+  [class*='AppHeaderContent']::before {
+    display: none;
+  }
+
+  [class*='AppHeaderNavLink'],
+  [class*='AppHeaderButton'] {
+    padding-inline: 10px !important;
+    font-size: 13px !important;
+  }
+}
+
+/* ============ Barra de rolagem (igual à do site) ============ */
+
+html,
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(246, 135, 0, 0.75) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background: rgba(246, 135, 0, 0.7) padding-box;
+}

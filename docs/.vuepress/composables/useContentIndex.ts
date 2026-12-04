@@ -13,6 +13,8 @@ export type ContentIndexEntry = {
   conference: string
   download: string
   sourceUrl: string
+  /** O markdown tem texto além do frontmatter. */
+  hasBody: boolean
   sortKey: number
 }
 

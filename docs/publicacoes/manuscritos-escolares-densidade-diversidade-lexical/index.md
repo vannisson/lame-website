@@ -10,6 +10,7 @@ authors: >
 
 conference: 'UFAL — Mestrado'
 year: '2020'
+description: 'Dissertação de mestrado de Elian da Silva Santos (Universidade Federal de Alagoas, 2020), com orientação de Eduardo Calil de Oliveira.'
 
 download: ''
 sourceUrl: 'http://www.repositorio.ufal.br/jspui/handle/riufal/6932'
@@ -45,5 +46,3 @@ em sala, a pontuação como marca visível ao texto. Ao passo que a sociedade ev
 a refletir e construir seus próprios textos e a pontuar fará com que os alunos sejam seus próprios
 autores, impulsionando os discentes à criticidade e ao domínio das normas gramaticais aprendidas em
 sala de aula.
-
-<PublicationDetail />

@@ -10,6 +10,7 @@ authors: >
 
 conference: 'UFAL — Mestrado'
 year: '2023'
+description: 'Este trabalho apresenta um estudo de caso que tem como objetivo analisar o uso de vírgulas em manuscritos escolares produzidos, em díades, por alunos do 9º…'
 
 download: ''
 sourceUrl: 'https://www.repositorio.ufal.br/handle/123456789/12608'
@@ -43,5 +44,3 @@ acerca da pontuação que deveria ser empregada no final deles. Interpretamos es
 uma insuficiência no ensino escolar acerca da vírgula e da sintaxe da língua escrita. Acreditamos
 que os resultados desta pesquisa podem não apenas revelar a importância do conhecimento sintático do
 uso da vírgula, mas também contribuir com as práticas de ensino dessa pontuação em contexto escolar.
-
-<PublicationDetail />

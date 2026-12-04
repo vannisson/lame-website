@@ -9,6 +9,7 @@ authors: >
 
 conference: 'Revista Leitura — Dossiê temático'
 year: '2025'
+description: 'Artigo publicado no dossiê temático "Produção Textual Colaborativa e Atividades Metalinguísticas" da Revista Leitura (2025). Autoria: Maria Auxiliadora da Silva e Cristina Felipeto.'
 
 download: ''
 sourceUrl: ''
@@ -16,5 +17,3 @@ sourceUrl: ''
 
 Artigo publicado no dossiê temático "Produção Textual Colaborativa e Atividades Metalinguísticas" da
 Revista Leitura (2025).
-
-<PublicationDetail />

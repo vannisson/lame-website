@@ -10,9 +10,8 @@ authors: >
 
 conference: 'Ufal — Mestrado'
 year: '2025'
+description: 'Dissertação de mestrado de Geni Kelly Soares Idalino Falcão (Universidade Federal de Alagoas, 2025), com orientação de Eduardo Calil.'
 
 download: ''
 sourceUrl: ''
 ---
-
-<PublicationDetail />

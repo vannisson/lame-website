@@ -46,7 +46,7 @@ async function findEntries(collection) {
   return Promise.all(
     files.map(async filePath => {
       const source = await readFile(filePath, 'utf8')
-      const { data: frontmatter } = matter(source)
+      const { data: frontmatter, content } = matter(source)
       const path = toSitePath(filePath)
 
       if (!frontmatter.title || !frontmatter.type || !frontmatter.layout) {
@@ -68,6 +68,7 @@ async function findEntries(collection) {
         conference: toString(frontmatter.conference),
         download: toString(frontmatter.download),
         sourceUrl: toString(frontmatter.sourceUrl),
+        hasBody: content.trim().length > 0,
         sortKey: toSortKey(frontmatter, path),
       }
     })

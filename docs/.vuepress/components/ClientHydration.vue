@@ -1,134 +1,122 @@
+<script lang="ts">
+  /**
+   * Compartilhado entre instâncias: cada layout (Layout, DetailContent...) monta
+   * o seu próprio ClientHydration. Sem isso, trocar de layout numa navegação
+   * interna repetia a animação de entrada inteira.
+   */
+  let initialLoadDone = false
+</script>
+
 <script setup lang="ts">
   import { onBeforeUnmount, onMounted, ref } from 'vue'
 
-  const isReady = ref(false)
-  const initialMinimumVisibleTime = 400
-  const routeLoadingDelay = 160
-  const maximumVisibleTime = 10000
+  /**
+   * Controla a tela de carregamento.
+   *
+   * - Primeira visita: a tela já vem no HTML estático e some quando o app
+   *   hidrata E a animação de entrada termina (o que acontecer por último).
+   * - Navegação interna: só aparece se a próxima página demorar mais que
+   *   ROUTE_DELAY_MS para carregar, e então fica visível por pelo menos
+   *   ROUTE_MIN_VISIBLE_MS para não "piscar".
+   */
+  const ROUTE_DELAY_MS = 200
+  const ROUTE_MIN_VISIBLE_MS = 400
+  const MAX_VISIBLE_MS = 8000
 
-  let hasCompletedInitialLoad = false
-  let hasResolvedInitialContent = false
-  let hasFinishedInitialAnimation = false
-  let loadingStartedAt = Date.now()
-  let minimumVisibleTime = initialMinimumVisibleTime
+  const isLoading = ref(!initialLoadDone)
+  const isInitial = ref(!initialLoadDone)
+
+  let contentResolved = false
+  let introFinished = false
+  let shownAt = 0
   let pendingTimer: ReturnType<typeof setTimeout> | undefined
-  let revealTimer: ReturnType<typeof setTimeout> | undefined
+  let hideTimer: ReturnType<typeof setTimeout> | undefined
   let safetyTimer: ReturnType<typeof setTimeout> | undefined
 
-  function lockPage() {
-    document.documentElement.classList.add('page-is-loading')
-  }
-
-  function unlockPage() {
-    document.documentElement.classList.remove('page-is-loading')
-  }
-
-  function showLoading(minimumTime = 0, startedAt = Date.now()) {
+  function clearTimers() {
     clearTimeout(pendingTimer)
-    clearTimeout(revealTimer)
+    clearTimeout(hideTimer)
     clearTimeout(safetyTimer)
-    loadingStartedAt = startedAt
-    minimumVisibleTime = minimumTime
-    isReady.value = false
-    lockPage()
-    safetyTimer = setTimeout(revealContent, maximumVisibleTime)
   }
 
-  function revealContent() {
-    clearTimeout(safetyTimer)
+  function setPageLock(locked: boolean) {
+    document.documentElement.classList.toggle('page-is-loading', locked)
+  }
 
-    const elapsed = Date.now() - loadingStartedAt
-    const remaining = Math.max(0, minimumVisibleTime - elapsed)
-
-    revealTimer = setTimeout(() => {
-      requestAnimationFrame(() => {
-        hasCompletedInitialLoad = true
-        isReady.value = true
-      })
+  function hide(minVisible = 0) {
+    clearTimers()
+    const remaining = Math.max(0, minVisible - (performance.now() - shownAt))
+    hideTimer = setTimeout(() => {
+      initialLoadDone = true
+      isLoading.value = false
+      isInitial.value = false
     }, remaining)
   }
 
-  function handlePending() {
-    if (!hasCompletedInitialLoad) return
+  function tryFinishInitialLoad() {
+    if (isInitial.value && contentResolved && introFinished) hide()
+  }
 
-    clearTimeout(pendingTimer)
+  function onIntroFinished() {
+    introFinished = true
+    tryFinishInitialLoad()
+  }
+
+  function onPending() {
+    if (isInitial.value) return
+    clearTimers()
     pendingTimer = setTimeout(() => {
-      showLoading()
-    }, routeLoadingDelay)
+      shownAt = performance.now()
+      isLoading.value = true
+      setPageLock(true)
+      safetyTimer = setTimeout(hide, MAX_VISIBLE_MS)
+    }, ROUTE_DELAY_MS)
   }
 
-  function handleResolve() {
+  function onResolve() {
+    if (isInitial.value) {
+      contentResolved = true
+      tryFinishInitialLoad()
+      return
+    }
     clearTimeout(pendingTimer)
-
-    if (!hasCompletedInitialLoad) {
-      hasResolvedInitialContent = true
-
-      if (hasFinishedInitialAnimation) {
-        revealContent()
-      }
-    } else if (!isReady.value) {
-      revealContent()
-    }
-  }
-
-  function handleAnimationFinished() {
-    if (hasCompletedInitialLoad) return
-
-    hasFinishedInitialAnimation = true
-
-    if (hasResolvedInitialContent) {
-      revealContent()
-    }
+    if (isLoading.value) hide(ROUTE_MIN_VISIBLE_MS)
   }
 
   onMounted(() => {
-    showLoading(initialMinimumVisibleTime, performance.timeOrigin)
+    if (!isInitial.value) return
+    setPageLock(true)
+    // Em hidratação o <Suspense> pode resolver antes do onMounted; tratamos os dois casos.
+    contentResolved = true
+    safetyTimer = setTimeout(hide, MAX_VISIBLE_MS)
+    tryFinishInitialLoad()
   })
 
   onBeforeUnmount(() => {
-    clearTimeout(pendingTimer)
-    clearTimeout(revealTimer)
-    clearTimeout(safetyTimer)
-    unlockPage()
+    clearTimers()
+    setPageLock(false)
   })
 </script>
 
 <template>
-  <Suspense @pending="handlePending" @resolve="handleResolve">
-    <template #default>
-      <slot />
-    </template>
-    <template #fallback>
-      <div aria-hidden="true"></div>
-    </template>
+  <Suspense @pending="onPending" @resolve="onResolve">
+    <slot />
   </Suspense>
 
-  <Transition name="loading-fade" @after-leave="unlockPage">
+  <Transition name="loading-fade" :duration="{ enter: 0, leave: 300 }" @after-leave="setPageLock(false)">
     <slot
-      v-if="!isReady"
+      v-if="isLoading"
       name="fallback"
-      :finish-animation="handleAnimationFinished"
+      :finish-animation="onIntroFinished"
+      :initial="isInitial"
     />
   </Transition>
 </template>
 
 <style scoped>
-  .loading-fade-leave-active {
-    transition: opacity 220ms ease;
-  }
-
-  .loading-fade-leave-to {
-    opacity: 0;
-  }
-
+  /* O fade de saída fica no LoadingScreen: o slot não herda o escopo deste componente. */
   :global(html.page-is-loading),
   :global(html.page-is-loading body) {
     overflow: hidden;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .loading-fade-leave-active {
-      transition-duration: 1ms;
-    }
   }
 </style>

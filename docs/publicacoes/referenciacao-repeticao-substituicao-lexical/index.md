@@ -10,11 +10,10 @@ authors: >
 
 conference: 'Revista Leitura'
 year: '2024'
+description: 'Artigo publicado na Revista Leitura (2024). Autoria: Karine Luana Amorim Braga e Eduardo Calil.'
 
 download: ''
 sourceUrl: ''
 ---
 
 Artigo publicado na Revista Leitura (2024).
-
-<PublicationDetail />

@@ -9,5 +9,4 @@ description: Notícias, eventos e comunicados do Laboratório do Manuscrito Esco
   highlight="coletivo LAME"
   type="noticia"
   base-path="/noticias/"
-  accent-color="#ca8a04"
 />
