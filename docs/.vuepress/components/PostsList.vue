@@ -3,6 +3,7 @@
   import ListHero from './list/ListHero.vue'
   import ListPagination from './list/ListPagination.vue'
   import EmptyState from './list/EmptyState.vue'
+  import CoverPlaceholder from './CoverPlaceholder.vue'
   import { getContentEntries } from '../composables/useContentIndex'
   import { formatDate, useListing } from '../composables/useListing'
   import { getContentType } from '../theme/contentTypes'
@@ -85,9 +86,12 @@
                   :draggable="false"
                   loading="lazy"
                 />
-                <div v-else class="post-placeholder" aria-hidden="true">
-                  <v-icon size="48" color="#ffffff">{{ config?.placeholderIcon }}</v-icon>
-                </div>
+                <CoverPlaceholder
+                  v-else
+                  class="post-placeholder"
+                  :color="config?.color ?? '#9ca3af'"
+                  :icon="config?.placeholderIcon"
+                />
               </div>
             </article>
           </RouterLink>
@@ -238,13 +242,7 @@
   }
 
   .post-placeholder {
-    width: 100%;
-    height: 100%;
     min-height: 170px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: var(--accent-color);
   }
 
   /* Reserva a altura de uma página cheia para a paginação não "pular". */

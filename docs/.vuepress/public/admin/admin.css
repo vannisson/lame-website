@@ -13,7 +13,8 @@
   --lame-green: #56b057;
   --lame-blue: #2563eb;
   --lame-gold: #ca8a04;
-  --lame-cyan: #0891b2;
+  --lame-rose: #e0315f;
+  --lame-violet: #8e4ec6;
   --lame-ink: #0a0e1c;
   --lame-navy: #003b52;
   --lame-text: #374151;
@@ -329,8 +330,8 @@ body:has([class*='StyledAuthenticationPage']) {
 [class*='SidebarNavLink'][href$='/pesquisas'] { --section-color: var(--lame-orange); }
 [class*='SidebarNavLink'][href$='/publicacoes'] { --section-color: var(--lame-green); }
 [class*='SidebarNavLink'][href$='/videos'] { --section-color: var(--lame-blue); }
-[class*='SidebarNavLink'][href$='/noticias'] { --section-color: var(--lame-gold); }
-[class*='SidebarNavLink'][href$='/materiais'] { --section-color: var(--lame-cyan); }
+[class*='SidebarNavLink'][href$='/noticias'] { --section-color: var(--lame-rose); }
+[class*='SidebarNavLink'][href$='/materiais'] { --section-color: var(--lame-violet); }
 
 /* Troca o ícone genérico de lápis por um marcador na cor da seção. */
 [class*='SidebarNavLink'] [class*='IconWrapper'] {

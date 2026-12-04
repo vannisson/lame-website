@@ -9,5 +9,4 @@ description: Materiais de apoio à formação e à pesquisa sobre escrita e manu
   highlight="formação e pesquisa"
   type="material"
   base-path="/materiais/"
-  accent-color="#0891b2"
 />

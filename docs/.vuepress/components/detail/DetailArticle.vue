@@ -95,6 +95,7 @@
                 :items="related"
                 :type-label="variant === 'project' ? config?.label : ''"
                 :placeholder-icon="config?.placeholderIcon"
+                :color="config?.color"
               />
             </v-container>
           </section>

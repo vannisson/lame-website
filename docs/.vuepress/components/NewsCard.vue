@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import { computed } from 'vue'
   import { BRAND, getContentType } from '../theme/contentTypes'
+  import CoverPlaceholder from './CoverPlaceholder.vue'
 
   const props = defineProps<{
     to: string
@@ -19,9 +20,7 @@
   <v-card class="news-card" elevation="4" :to="to" :style="{ '--card-color': color }">
     <div class="news-image" :class="{ 'news-placeholder': !image }">
       <v-img v-if="image" :src="image" alt="" height="220" cover loading="lazy" />
-      <v-icon v-else size="52" color="#ffffff99" aria-hidden="true">
-        {{ config?.placeholderIcon }}
-      </v-icon>
+      <CoverPlaceholder v-else :color="color" :icon="config?.placeholderIcon" />
 
       <span class="news-chip">
         <v-icon class="chip-icon" aria-hidden="true">{{ config?.icon }}</v-icon>
@@ -120,9 +119,6 @@
   }
 
   .news-placeholder {
-    display: flex;
-    align-items: center;
-    justify-content: center;
     background: var(--card-color);
   }
 

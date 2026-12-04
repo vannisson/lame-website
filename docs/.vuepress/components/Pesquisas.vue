@@ -2,6 +2,7 @@
   import ListHero from './list/ListHero.vue'
   import ListPagination from './list/ListPagination.vue'
   import EmptyState from './list/EmptyState.vue'
+  import CoverPlaceholder from './CoverPlaceholder.vue'
   import { getContentEntries } from '../composables/useContentIndex'
   import { useListing } from '../composables/useListing'
   import { CONTENT_TYPES } from '../theme/contentTypes'
@@ -54,9 +55,12 @@
                   :draggable="false"
                   loading="lazy"
                 />
-                <div v-else class="pesquisa-placeholder" aria-hidden="true">
-                  <v-icon size="52" color="#ffffff99">{{ config.placeholderIcon }}</v-icon>
-                </div>
+                <CoverPlaceholder
+                  v-else
+                  class="pesquisa-placeholder"
+                  :color="config.color"
+                  :icon="config.placeholderIcon"
+                />
               </div>
 
               <div class="pesquisa-body">
@@ -155,10 +159,6 @@
   .pesquisa-placeholder {
     height: 100%;
     width: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: #f68700;
   }
 
   .pesquisa-body {

@@ -1,5 +1,6 @@
 <script setup lang="ts">
   import { computed, ref, watch } from 'vue'
+  import CoverPlaceholder from '../CoverPlaceholder.vue'
 
   type RelatedItem = { path: string; title: string; image: string }
 
@@ -9,9 +10,15 @@
       items: RelatedItem[]
       typeLabel?: string
       placeholderIcon?: string
+      color?: string
       perPage?: number
     }>(),
-    { typeLabel: '', placeholderIcon: 'mdi-book-open-page-variant-outline', perPage: 3 }
+    {
+      typeLabel: '',
+      placeholderIcon: 'mdi-book-open-page-variant-outline',
+      color: '#9ca3af',
+      perPage: 3,
+    }
   )
 
   const page = ref(0)
@@ -53,9 +60,13 @@
       <RouterLink v-for="item in visible" :key="item.path" :to="item.path" class="related-card">
         <div class="related-media">
           <v-img v-if="item.image" :src="item.image" alt="" cover class="related-img" />
-          <div v-else class="related-placeholder" aria-hidden="true">
-            <v-icon size="40" color="#ffffff">{{ placeholderIcon }}</v-icon>
-          </div>
+          <CoverPlaceholder
+            v-else
+            class="related-placeholder"
+            :color="color"
+            :icon="placeholderIcon"
+            :icon-size="28"
+          />
         </div>
 
         <div class="related-body">
@@ -165,10 +176,7 @@
   }
 
   .related-placeholder {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: var(--accent-color, #9ca3af);
+    --cover-icon-box: 58px;
   }
 
   .related-body {
