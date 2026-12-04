@@ -1,5 +1,14 @@
+<script lang="ts">
+  /**
+   * Última posição da barrinha do link ativo. Fica fora do componente porque a
+   * navbar é recriada quando a página troca de layout (ex.: lista -> detalhe):
+   * assim a barrinha nova parte de onde a anterior estava e desliza até o destino.
+   */
+  let lastIndicator: { x: number; y: number; w: number; color: string } | null = null
+</script>
+
 <script setup lang="ts">
-  import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+  import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
   import { useRoute } from 'vue-router'
   import { BRAND, getContentType } from '../theme/contentTypes'
 
@@ -39,17 +48,65 @@
     scrolled.value = window.scrollY > 10
   }
 
+  // ===== Barrinha do link ativo (desliza entre os itens) =====
+  const navRef = ref<HTMLElement | null>(null)
+  const indicator = ref({ x: 0, y: 0, w: 0, color: BRAND.orange, visible: false, animate: false })
+
+  function placeIndicator() {
+    const nav = navRef.value
+    const active = nav?.querySelector<HTMLElement>('.nav-link.active')
+    // Navbar recolhida (menu hambúrguer) ou rota fora do menu: esconde.
+    if (!nav || !active || !nav.offsetWidth) {
+      indicator.value.visible = false
+      return
+    }
+    const inset = active.offsetWidth * 0.2
+    const next = {
+      x: active.offsetLeft + inset,
+      y: active.offsetTop + active.offsetHeight + 3,
+      w: active.offsetWidth - inset * 2,
+      color: activeBarColor.value,
+    }
+    Object.assign(indicator.value, next, { visible: true })
+    lastIndicator = next
+  }
+
+  let resizeObserver: ResizeObserver | undefined
+
   // Fecha o menu mobile em qualquer navegação (inclusive voltar/avançar do navegador).
   watch(
     () => route.path,
-    () => (mobileMenu.value = false)
+    () => {
+      mobileMenu.value = false
+      nextTick(placeIndicator)
+    }
   )
 
   onMounted(() => {
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
+
+    // Começa onde a barrinha estava na página anterior (sem animar) e, no
+    // quadro seguinte, liga a transição e desliza até o link ativo.
+    if (lastIndicator) Object.assign(indicator.value, lastIndicator, { visible: true })
+    else placeIndicator()
+    requestAnimationFrame(() => {
+      indicator.value.animate = true
+      placeIndicator()
+    })
+
+    // Observa a nav e cada link: a largura dos links muda quando a Poppins
+    // termina de carregar, sem mudar o tamanho da nav.
+    resizeObserver = new ResizeObserver(placeIndicator)
+    navRef.value?.querySelectorAll('.nav-link').forEach(link => resizeObserver!.observe(link))
+    if (navRef.value) resizeObserver.observe(navRef.value)
+    document.fonts?.ready.then(placeIndicator)
   })
-  onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
+
+  onBeforeUnmount(() => {
+    window.removeEventListener('scroll', onScroll)
+    resizeObserver?.disconnect()
+  })
 </script>
 
 <template>
@@ -75,9 +132,9 @@
       </div>
 
       <nav
+        ref="navRef"
         class="nav-links"
         aria-label="Menu principal"
-        :style="{ '--active-bar-color': activeBarColor }"
       >
         <RouterLink
           v-for="item in items"
@@ -89,6 +146,23 @@
         >
           {{ item.label }}
         </RouterLink>
+
+        <span
+          class="nav-indicator"
+          :class="{ 'is-animated': indicator.animate }"
+          :style="{
+            width: `${indicator.w}px`,
+            transform: `translate(${indicator.x}px, ${indicator.y}px)`,
+            backgroundColor: indicator.color,
+            opacity: indicator.visible ? 1 : 0,
+          }"
+          aria-hidden="true"
+        />
+
+        <!-- Acesso da equipe ao painel de conteúdo (Decap CMS). Discreto de propósito. -->
+        <a href="/admin/" class="nav-login" title="Acesso da equipe" aria-label="Acesso da equipe (painel de conteúdo)">
+          <v-icon size="22" aria-hidden="true">mdi-account-circle-outline</v-icon>
+        </a>
       </nav>
 
       <div class="header-actions">
@@ -134,6 +208,11 @@
           {{ item.label }}
         </RouterLink>
       </nav>
+
+      <a href="/admin/" class="mobile-login">
+        <v-icon size="18" aria-hidden="true">mdi-account-circle-outline</v-icon>
+        Acesso da equipe
+      </a>
     </v-card>
   </v-dialog>
 </template>
@@ -194,8 +273,8 @@
   }
 
   .nav-links {
+    position: relative;
     display: none;
-    --active-bar-color: #f68700;
   }
 
   .header-actions {
@@ -264,15 +343,57 @@
     transform: translateY(-2px);
   }
 
-  .nav-link.active::after {
+  .nav-login {
+    --login-gap: clamp(0.6rem, 1.2vw - 0.2rem, 1.4rem);
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    margin-left: var(--login-gap);
+    border-radius: 999px;
+    color: #002b3b;
+    opacity: 0.45;
+    text-decoration: none;
+    transition:
+      opacity 0.2s ease,
+      background-color 0.2s ease;
+  }
+
+  /* Separador fino entre o menu e o acesso da equipe. */
+  .nav-login::before {
     content: '';
     position: absolute;
-    left: 20%;
-    right: 20%;
-    bottom: -6px;
+    top: 7px;
+    left: calc(var(--login-gap) / -2);
+    width: 1px;
+    height: 22px;
+    background: rgba(0, 43, 59, 0.3);
+  }
+
+  .nav-login:hover,
+  .nav-login:focus-visible {
+    opacity: 1;
+    background: rgba(0, 43, 59, 0.06);
+  }
+
+  /* Uma única barrinha para o menu todo: desliza até o link ativo e troca de cor. */
+  .nav-indicator {
+    position: absolute;
+    top: 0;
+    left: 0;
     height: 3px;
     border-radius: 3px;
-    background: var(--active-bar-color);
+    pointer-events: none;
+  }
+
+  .nav-indicator.is-animated {
+    transition:
+      transform 0.45s cubic-bezier(0.65, 0, 0.35, 1),
+      width 0.45s cubic-bezier(0.65, 0, 0.35, 1),
+      background-color 0.45s ease,
+      opacity 0.2s ease;
   }
 
   /* ===== Menu mobile ===== */
@@ -322,6 +443,24 @@
     margin-inline: auto;
     padding: 1.25rem;
     text-align: center;
+  }
+
+  .mobile-login {
+    display: inline-flex;
+    align-items: center;
+    align-self: center;
+    gap: 0.4rem;
+    min-height: 44px;
+    margin-bottom: max(1rem, env(safe-area-inset-bottom));
+    padding: 0 1rem;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: #64748b;
+    text-decoration: none;
+  }
+
+  .mobile-login:hover {
+    color: #0a2b3b;
   }
 
   .mobile-link {
