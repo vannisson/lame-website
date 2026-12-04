@@ -1,105 +1,118 @@
 locale: 'pt'
 
+# Permite editar localmente com `npx decap-server` (ignorado em produção).
 local_backend: true
 
 backend:
   name: git-gateway
   branch: main
   cms_label_prefix: decap-cms
+  commit_messages:
+    create: 'conteúdo: cria {{collection}} "{{slug}}"'
+    update: 'conteúdo: atualiza {{collection}} "{{slug}}"'
+    delete: 'conteúdo: remove {{collection}} "{{slug}}"'
+    uploadMedia: 'mídia: envia "{{path}}"'
+    deleteMedia: 'mídia: remove "{{path}}"'
 
 publish_mode: editorial_workflow
 
-logo_url: /imgs/header/icon_lame.svg
+site_url: https://lame.eco.br
+display_url: https://lame.eco.br
+logo:
+  src: /imgs/brand/lame-logo.webp
+  show_in_header: false
 
+# Todas as imagens e PDFs vão para uma pasta pública única (/media/...).
+# Antes cada coleção salvava a mídia ao lado do .md com caminho relativo,
+# o que quebrava capas nas listagens e não era copiado para o build.
 media_folder: 'docs/.vuepress/public/media'
 public_folder: '/media'
 
+# URLs sem acentos nem caracteres especiais ("Educação Básica" -> "educacao-basica").
+slug:
+  encoding: 'ascii'
+  clean_accents: true
+  sanitize_replacement: '-'
+
 editor:
   preview: false
+
+# Campos reaproveitados entre coleções
+_shared:
+  description: &description
+    label: 'Resumo'
+    name: 'description'
+    widget: 'text'
+    required: false
+    hint: 'Uma ou duas frases. Aparece nos cards das listagens, na página inicial e no Google.'
+  date: &date
+    label: 'Data'
+    name: 'date'
+    widget: 'datetime'
+    format: 'YYYY-MM-DD'
+    date_format: 'DD/MM/YYYY'
+    time_format: false
+    picker_utc: true
+    required: true
+  cover: &cover
+    label: 'Imagem de capa'
+    name: 'cover'
+    widget: 'image'
+    required: false
+    allow_multiple: false
+    hint: 'Opcional. Use imagens horizontais (ex.: 1200×675). Sem capa, o card mostra um ícone na cor da seção.'
+  body: &body
+    label: 'Texto'
+    name: 'body'
+    widget: 'markdown'
+    required: false
+    buttons: ['bold', 'italic', 'link', 'heading-two', 'heading-three', 'quote', 'bulleted-list', 'numbered-list']
+    editor_components: ['image']
+    hint: 'Para vídeos do YouTube, troque para o modo "Markdown" e cole o código de incorporação (iframe).'
 
 collections:
   # ============== PESQUISAS ==============
   - name: 'pesquisas'
     label: 'Pesquisas'
     label_singular: 'Pesquisa'
+    description: 'Projetos de pesquisa e extensão. Aparecem em /pesquisas, ordenados por título.'
     folder: 'docs/pesquisas'
     create: true
     path: '{{slug}}/index'
     filter: { field: 'type', value: 'pesquisa' }
-    media_folder: ''
-    public_folder: ''
     preview_path: 'pesquisas/{{slug}}/'
+    identifier_field: 'title'
+    summary: '{{title}} — {{fields.year}}'
+    sortable_fields: ['title', 'year']
     fields:
       - { label: 'Layout', name: 'layout', widget: 'hidden', default: 'DetailProject' }
       - { label: 'Tipo interno', name: 'type', widget: 'hidden', default: 'pesquisa' }
       - { label: 'Título', name: 'title', widget: 'string', required: true }
-      - label: 'Descrição (lista de pesquisas)'
-        name: 'description'
-        widget: 'text'
-        required: false
-        hint: 'Resumo curto que aparece no card da lista de pesquisas.'
-      - label: 'Data'
-        name: 'date'
-        widget: 'datetime'
-        format: 'YYYY-MM-DD'
-        time_format: false
+      - label: 'Período'
+        name: 'year'
+        widget: 'string'
         required: true
-      - label: 'Imagem de capa'
-        name: 'cover'
-        widget: 'image'
-        required: false
-        allow_multiple: false
-      - label: 'Corpo'
-        name: 'body'
-        widget: 'markdown'
-        hint: 'Use texto, imagens, links e, se quiser, cole o iframe do YouTube diretamente.'
-
-  # ============== VÍDEOS ==============
-  - name: 'videos'
-    label: 'Vídeos'
-    label_singular: 'Vídeo'
-    folder: 'docs/videos'
-    create: true
-    path: '{{slug}}/index'
-    filter: { field: 'type', value: 'video' }
-    media_folder: ''
-    public_folder: ''
-    preview_path: 'videos/{{slug}}/'
-    fields:
-      - { label: 'Layout', name: 'layout', widget: 'hidden', default: 'DetailContent' }
-      - { label: 'Tipo interno', name: 'type', widget: 'hidden', default: 'video' }
-      - { label: 'Título', name: 'title', widget: 'string', required: true }
-      - label: 'Descrição (lista de vídeos)'
-        name: 'description'
-        widget: 'text'
-        required: false
-      - label: 'Data'
-        name: 'date'
-        widget: 'datetime'
-        format: 'YYYY-MM-DD'
-        time_format: false
-        required: true
-      - label: 'Imagem de capa'
-        name: 'cover'
-        widget: 'image'
-        required: false
-        allow_multiple: false
-      - label: 'Corpo'
-        name: 'body'
-        widget: 'markdown'
-        hint: 'Você pode colar o embed do YouTube (iframe) dentro do corpo.'
+        hint: 'Ano ou intervalo, como aparece no card. Ex.: 2024 ou 2026-2028.'
+        pattern: ['^\d{4}(\s*[-–]\s*\d{4})?$', 'Use um ano (2024) ou um intervalo (2024-2026).']
+      - *description
+      - *cover
+      - *body
 
   # ============== PUBLICAÇÕES ==============
   - name: 'publicacoes'
     label: 'Publicações'
     label_singular: 'Publicação'
+    description: 'Artigos, livros, capítulos e trabalhos acadêmicos. Aparecem em /publicacoes, do mais recente para o mais antigo.'
     folder: 'docs/publicacoes'
     create: true
     path: '{{slug}}/index'
     filter: { field: 'type', value: 'publicacao' }
-    media_folder: ''
-    public_folder: ''
     preview_path: 'publicacoes/{{slug}}/'
+    identifier_field: 'title'
+    summary: '{{title}} ({{fields.year}})'
+    sortable_fields: ['title', 'year', 'conference']
+    view_groups:
+      - { label: 'Ano', field: 'year' }
     fields:
       - { label: 'Layout', name: 'layout', widget: 'hidden', default: 'DetailPublication' }
       - { label: 'Tipo interno', name: 'type', widget: 'hidden', default: 'publicacao' }
@@ -108,93 +121,91 @@ collections:
         name: 'authors'
         widget: 'text'
         required: true
-        hint: 'Lista de autores em texto corrido, na ordem correta.'
-      - label: 'Conferência / Periódico'
+        hint: 'Na ordem da publicação, separados por vírgula.'
+      - label: 'Periódico, evento ou instituição'
         name: 'conference'
         widget: 'string'
         required: true
-        hint: 'Nome do evento ou periódico onde foi publicado.'
+        hint: 'Ex.: Revista Brasileira de Linguística Aplicada; UFAL — Mestrado.'
       - label: 'Ano'
         name: 'year'
         widget: 'string'
         required: true
-      - label: 'Arquivo PDF da publicação'
+        pattern: ['^\d{4}$', 'Informe o ano com 4 dígitos. Ex.: 2024']
+      - label: 'Arquivo PDF'
         name: 'download'
         widget: 'file'
         required: false
-        hint: 'Envie o PDF do artigo. O botão de download usará este arquivo.'
-      - label: 'Link original do paper (DOI, site da conferência, etc.)'
+        hint: 'Opcional. Habilita o botão "Baixar".'
+      - label: 'Link da publicação original'
         name: 'sourceUrl'
         widget: 'string'
         required: false
-        hint: 'Se estiver vazio, o botão de "Ver no site original" pode ficar desabilitado.'
+        hint: 'DOI, site da revista ou do evento. Habilita o botão "Fonte" e o link no título.'
+        pattern: ['^(https?://.+)?$', 'Use um endereço completo, começando com https://']
+
+  # ============== VÍDEOS ==============
+  - name: 'videos'
+    label: 'Vídeos'
+    label_singular: 'Vídeo'
+    description: 'Registros audiovisuais. Aparecem em /videos e nas novidades da página inicial.'
+    folder: 'docs/videos'
+    create: true
+    path: '{{slug}}/index'
+    filter: { field: 'type', value: 'video' }
+    preview_path: 'videos/{{slug}}/'
+    identifier_field: 'title'
+    summary: '{{title}} — {{day}}/{{month}}/{{year}}'
+    sortable_fields: ['date', 'title']
+    fields:
+      - { label: 'Layout', name: 'layout', widget: 'hidden', default: 'DetailContent' }
+      - { label: 'Tipo interno', name: 'type', widget: 'hidden', default: 'video' }
+      - { label: 'Título', name: 'title', widget: 'string', required: true }
+      - *date
+      - *description
+      - *cover
+      - *body
 
   # ============== NOTÍCIAS ==============
   - name: 'noticias'
     label: 'Notícias'
     label_singular: 'Notícia'
+    description: 'Comunicados, eventos e atualizações. Aparecem em /noticias e nas novidades da página inicial.'
     folder: 'docs/noticias'
     create: true
     path: '{{slug}}/index'
     filter: { field: 'type', value: 'noticia' }
-    media_folder: ''
-    public_folder: ''
     preview_path: 'noticias/{{slug}}/'
+    identifier_field: 'title'
+    summary: '{{title}} — {{day}}/{{month}}/{{year}}'
+    sortable_fields: ['date', 'title']
     fields:
       - { label: 'Layout', name: 'layout', widget: 'hidden', default: 'DetailContent' }
       - { label: 'Tipo interno', name: 'type', widget: 'hidden', default: 'noticia' }
       - { label: 'Título', name: 'title', widget: 'string', required: true }
-      - label: 'Descrição (lista de notícias)'
-        name: 'description'
-        widget: 'text'
-        required: false
-      - label: 'Data'
-        name: 'date'
-        widget: 'datetime'
-        format: 'YYYY-MM-DD'
-        time_format: false
-        required: true
-      - label: 'Imagem de capa'
-        name: 'cover'
-        widget: 'image'
-        required: false
-        allow_multiple: false
-      - label: 'Corpo'
-        name: 'body'
-        widget: 'markdown'
-        hint: 'Use markdown livre: títulos, imagens, links, etc.'
+      - *date
+      - *description
+      - *cover
+      - *body
 
   # ============== MATERIAIS ==============
   - name: 'materiais'
     label: 'Materiais'
     label_singular: 'Material'
+    description: 'Guias, protocolos e materiais de apoio. Aparecem em /materiais e nas novidades da página inicial.'
     folder: 'docs/materiais'
     create: true
     path: '{{slug}}/index'
     filter: { field: 'type', value: 'material' }
-    media_folder: ''
-    public_folder: ''
     preview_path: 'materiais/{{slug}}/'
+    identifier_field: 'title'
+    summary: '{{title}} — {{day}}/{{month}}/{{year}}'
+    sortable_fields: ['date', 'title']
     fields:
       - { label: 'Layout', name: 'layout', widget: 'hidden', default: 'DetailContent' }
       - { label: 'Tipo interno', name: 'type', widget: 'hidden', default: 'material' }
       - { label: 'Título', name: 'title', widget: 'string', required: true }
-      - label: 'Descrição (lista de materiais)'
-        name: 'description'
-        widget: 'text'
-        required: false
-      - label: 'Data'
-        name: 'date'
-        widget: 'datetime'
-        format: 'YYYY-MM-DD'
-        time_format: false
-        required: true
-      - label: 'Imagem de capa'
-        name: 'cover'
-        widget: 'image'
-        required: false
-        allow_multiple: false
-      - label: 'Corpo'
-        name: 'body'
-        widget: 'markdown'
-        hint: 'Use markdown livre: títulos, imagens, links, etc.'
+      - *date
+      - *description
+      - *cover
+      - *body

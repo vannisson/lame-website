@@ -1,164 +1,25 @@
 <!doctype html>
-<html>
+<html lang="pt-BR">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex" />
     <title>LAME — Gerenciador de Conteúdo</title>
-    <link rel="icon" href="/imgs/header/icon_lame.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" href="/imgs/brand/favicon-64.png" type="image/png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap"
+    />
+    <link rel="stylesheet" href="/admin/admin.css" />
     <script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
-    <style>
-      /* ── LAME Brand — Decap CMS Overrides ── */
-
-      /* Login */
-      [class*='LoginPage'] {
-        background: linear-gradient(135deg, #0a0e1c 0%, #141a2e 100%) !important;
-      }
-      [class*='LoginPage'] [class*='CustomLogoImage'] {
-        max-height: 90px !important;
-      }
-
-      /* Header escuro */
-      [class*='AppHeader'] {
-        background: #0a0e1c !important;
-      }
-      [class*='AppHeader'] nav a,
-      [class*='AppHeader'] nav span {
-        color: #ffffff !important;
-      }
-
-      /* Esconder Quick Add e link do site */
-      [class*='QuickAdd'],
-      [class*='AppHeaderSiteLink'] {
-        display: none !important;
-      }
-
-      /* Settings dropdown: trocar avatar por texto "Sair" */
-      [class*='SettingsDropdown'] > button {
-        all: unset !important;
-        cursor: pointer !important;
-        padding: 6px 16px !important;
-        border: 1px solid rgba(255, 255, 255, 0.4) !important;
-        border-radius: 6px !important;
-        color: #ffffff !important;
-        font-size: 13px !important;
-        font-weight: 500 !important;
-        line-height: 1.4 !important;
-        display: flex !important;
-        align-items: center !important;
-        white-space: nowrap !important;
-      }
-      [class*='SettingsDropdown'] > button > * {
-        display: none !important;
-      }
-      [class*='SettingsDropdown'] > button::after {
-        content: 'Sair' !important;
-        font-size: 13px !important;
-        color: #ffffff !important;
-      }
-      /* Dropdown do settings */
-      [class*='SettingsDropdown'] ul,
-      [class*='SettingsDropdown'] [class*='DropdownList'] {
-        background: #ffffff !important;
-        border: 1px solid #e5e7eb !important;
-        border-radius: 8px !important;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15) !important;
-      }
-      [class*='SettingsDropdown'] ul li,
-      [class*='SettingsDropdown'] ul button,
-      [class*='SettingsDropdown'] ul a {
-        color: #111827 !important;
-        font-size: 14px !important;
-      }
-
-      /* Publicar / Salvar */
-      button[class*='PublishButton'] {
-        background-color: #f68700 !important;
-        border-color: #f68700 !important;
-        color: #fff !important;
-      }
-
-      /* Sidebar */
-      [class*='SidebarNavLink'] {
-        color: #374151 !important;
-      }
-      [class*='SidebarNavLink'][class*='active'] {
-        color: #f68700 !important;
-        font-weight: 600 !important;
-      }
-      [class*='SidebarNavLink'][class*='active']::before,
-      [class*='SidebarNavLink']:hover::before {
-        background-color: #f68700 !important;
-      }
-
-      /* Listagem de entries */
-      [class*='ListCard']:hover {
-        border-left-color: #f68700 !important;
-      }
-      [class*='ListCard'] h2,
-      [class*='ListCardTitle'] {
-        color: #111827 !important;
-      }
-      [class*='ListCard'] p,
-      [class*='CardSummary'] {
-        color: #4b5563 !important;
-      }
-
-      /* Títulos */
-      [class*='CollectionTop'] h2,
-      [class*='ViewHeader'] h1 {
-        color: #111827 !important;
-      }
-
-      /* Busca */
-      [class*='SearchInput'] {
-        color: #111827 !important;
-        background: #ffffff !important;
-        border: 1px solid #d1d5db !important;
-      }
-
-      /* Ordenar por / controles */
-      [class*='CollectionTop'] button,
-      [class*='CollectionControls'] button,
-      [class*='ViewControls'] button,
-      [class*='SortControl'],
-      [class*='SortButton'],
-      [class*='ControlLabel'] {
-        color: #374151 !important;
-      }
-
-      /* Dropdowns em geral */
-      [class*='DropdownList'] {
-        background: #ffffff !important;
-        border: 1px solid #e5e7eb !important;
-        border-radius: 8px !important;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12) !important;
-      }
-      [class*='DropdownList'] li,
-      [class*='DropdownList'] a {
-        color: #111827 !important;
-      }
-
-      /* Workflow */
-      [class*='ColumnHeader'] {
-        background: #0a0e1c !important;
-        color: #fff !important;
-        border-radius: 8px 8px 0 0 !important;
-      }
-      [class*='WorkflowCard'] {
-        color: #111827 !important;
-      }
-
-      /* Editor links */
-      a[class*='EditorLink'] {
-        color: #f68700 !important;
-      }
-    </style>
   </head>
 
   <body>
-    <!-- Decap CMS -->
-    <script src="https://unpkg.com/decap-cms@^3.3.0/dist/decap-cms.js"></script>
+    <!-- Decap CMS: versão fixada para o tema (admin.css) não quebrar com atualizações. -->
+    <script src="https://unpkg.com/decap-cms@3.19.0/dist/decap-cms.js"></script>
     <script>
       CMS.registerLocale('pt', {
         app: {
@@ -331,6 +192,7 @@
             },
             datetime: {
               now: 'Agora',
+              clear: 'Limpar',
             },
           },
         },
