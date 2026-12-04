@@ -8,57 +8,62 @@
   // ===== Cards de seções =====
   type SectionCard = { title: string; description: string; icon: string; color: string; to: string }
 
-  const sectionRows: SectionCard[][] = [
-    [
-      {
-        title: 'Pesquisas',
-        description:
-          'Pesquisas e projetos de extensão coordenados pelo LAME, em parceria com escolas e instituições no Brasil e no exterior.',
-        icon: 'mdi-file-tree-outline',
-        color: BRAND.orange,
-        to: '/pesquisas/',
-      },
-      {
-        title: 'Publicações',
-        description:
-          'Artigos, livros e capítulos que divulgam resultados das pesquisas do LAME e apoiam o ensino e a aprendizagem de Língua Portuguesa.',
-        icon: 'mdi-book-open-variant',
-        color: BRAND.green,
-        to: '/publicacoes/',
-      },
-      {
-        title: 'Vídeos',
-        description:
-          'Registros audiovisuais do LAME para apoiar pesquisas, formações e práticas em sala de aula.',
-        icon: 'mdi-play-circle',
-        color: BRAND.blue,
-        to: '/videos/',
-      },
-    ],
-    [
-      {
-        title: 'Notícias',
-        description:
-          'Comunicados e atualizações do LAME, com informações sobre eventos e atividades.',
-        icon: 'mdi-newspaper-variant-outline',
-        color: BRAND.gold,
-        to: '/noticias/',
-      },
-      {
-        title: 'Materiais',
-        description:
-          'Materiais de apoio, referências e recursos para formação e pesquisa no LAME.',
-        icon: 'mdi-file-document-multiple-outline',
-        color: BRAND.cyan,
-        to: '/materiais/',
-      },
-    ],
+  const sectionCards: SectionCard[] = [
+    {
+      title: 'Pesquisas',
+      description:
+        'Pesquisas e projetos de extensão coordenados pelo LAME, em parceria com escolas e instituições no Brasil e no exterior.',
+      icon: 'mdi-file-tree-outline',
+      color: BRAND.orange,
+      to: '/pesquisas/',
+    },
+    {
+      title: 'Publicações',
+      description:
+        'Artigos, livros e capítulos que divulgam resultados das pesquisas do LAME e apoiam o ensino e a aprendizagem de Língua Portuguesa.',
+      icon: 'mdi-book-open-variant',
+      color: BRAND.green,
+      to: '/publicacoes/',
+    },
+    {
+      title: 'Vídeos',
+      description:
+        'Registros audiovisuais do LAME para apoiar pesquisas, formações e práticas em sala de aula.',
+      icon: 'mdi-play-circle',
+      color: BRAND.blue,
+      to: '/videos/',
+    },
+    {
+      title: 'Notícias',
+      description:
+        'Comunicados e atualizações do LAME, com informações sobre eventos e atividades.',
+      icon: 'mdi-newspaper-variant-outline',
+      color: BRAND.rose,
+      to: '/noticias/',
+    },
+    {
+      title: 'Materiais',
+      description: 'Materiais de apoio, referências e recursos para formação e pesquisa no LAME.',
+      icon: 'mdi-file-document-multiple-outline',
+      color: BRAND.violet,
+      to: '/materiais/',
+    },
   ]
 
   const stripLinks = [
     { label: 'Vídeos', icon: 'mdi-play-circle', color: BRAND.blue, to: '/videos/' },
-    { label: 'Notícias', icon: 'mdi-newspaper-variant-outline', color: BRAND.gold, to: '/noticias/' },
-    { label: 'Materiais', icon: 'mdi-file-document-multiple-outline', color: BRAND.cyan, to: '/materiais/' },
+    {
+      label: 'Notícias',
+      icon: 'mdi-newspaper-variant-outline',
+      color: BRAND.rose,
+      to: '/noticias/',
+    },
+    {
+      label: 'Materiais',
+      icon: 'mdi-file-document-multiple-outline',
+      color: BRAND.violet,
+      to: '/materiais/',
+    },
   ]
 
   // ===== Novidades: os 9 conteúdos mais recentes =====
@@ -95,8 +100,15 @@
     atEnd.value = el.scrollLeft + el.clientWidth >= el.scrollWidth - eps
   }
 
+  // Avança uma "página" de cards inteiros (3, 2 ou 1 conforme a largura).
   function scroll(direction: -1 | 1) {
-    strip.value?.scrollBy({ left: direction * strip.value.clientWidth, behavior: 'smooth' })
+    const el = strip.value
+    const card = el?.querySelector<HTMLElement>('.strip-card')
+    if (!el || !card) return
+    const gap = parseFloat(getComputedStyle(card.parentElement!).columnGap) || 0
+    const step = card.offsetWidth + gap
+    const perPage = Math.max(1, Math.floor((el.clientWidth + gap) / step))
+    el.scrollBy({ left: direction * perPage * step, behavior: 'smooth' })
   }
 
   let resizeObserver: ResizeObserver | undefined
@@ -112,7 +124,12 @@
 
 <template>
   <div class="page-wrapper">
-    <img src="/imgs/home/background_sphere.svg" alt="" aria-hidden="true" class="background-decor" />
+    <img
+      src="/imgs/home/background_sphere.svg"
+      alt=""
+      aria-hidden="true"
+      class="background-decor"
+    />
 
     <v-container fluid class="general-container site-container">
       <!-- HERO -->
@@ -184,16 +201,10 @@
 
       <!-- CARDS DAS SEÇÕES -->
       <div class="cards-block">
-        <v-row
-          v-for="(row, rowIndex) in sectionRows"
-          :key="rowIndex"
-          class="cards-row"
-          :class="{ 'cards-row-primary': rowIndex === 0 }"
-          align="stretch"
-          justify="center"
-        >
+        <!-- Uma grade só: 3 + 2 no desktop, 2 + 2 + 1 no tablet, 1 por linha no celular. -->
+        <v-row class="cards-row" align="stretch" justify="center">
           <v-col
-            v-for="card in row"
+            v-for="card in sectionCards"
             :key="card.to"
             cols="12"
             sm="6"
@@ -235,10 +246,22 @@
             <h2 id="novidades-titulo" class="section-title">Novidades do LAME</h2>
 
             <div v-if="hasOverflow" class="strip-ctrls">
-              <v-btn icon class="ctrl-btn" :disabled="atStart" aria-label="Novidades anteriores" @click="scroll(-1)">
+              <v-btn
+                icon
+                class="ctrl-btn"
+                :disabled="atStart"
+                aria-label="Novidades anteriores"
+                @click="scroll(-1)"
+              >
                 <v-icon>mdi-chevron-left</v-icon>
               </v-btn>
-              <v-btn icon class="ctrl-btn" :disabled="atEnd" aria-label="Próximas novidades" @click="scroll(1)">
+              <v-btn
+                icon
+                class="ctrl-btn"
+                :disabled="atEnd"
+                aria-label="Próximas novidades"
+                @click="scroll(1)"
+              >
                 <v-icon>mdi-chevron-right</v-icon>
               </v-btn>
             </div>
@@ -247,17 +270,13 @@
           <div class="strip-frame">
             <div ref="strip" class="strip-viewport" @scroll.passive="updateState">
               <div class="strip-track">
-                <NewsCard v-for="item in newsList" :key="item.to" v-bind="item" class="strip-card" />
+                <NewsCard
+                  v-for="item in newsList"
+                  :key="item.to"
+                  v-bind="item"
+                  class="strip-card"
+                />
               </div>
-            </div>
-
-            <div v-if="hasOverflow" class="float-nav">
-              <v-btn icon class="ctrl-btn" :disabled="atStart" aria-label="Novidades anteriores" @click="scroll(-1)">
-                <v-icon>mdi-chevron-left</v-icon>
-              </v-btn>
-              <v-btn icon class="ctrl-btn" :disabled="atEnd" aria-label="Próximas novidades" @click="scroll(1)">
-                <v-icon>mdi-chevron-right</v-icon>
-              </v-btn>
             </div>
           </div>
 
@@ -444,10 +463,6 @@
     row-gap: 1.5rem;
   }
 
-  .cards-row-primary {
-    margin-bottom: 1.5rem;
-  }
-
   .card-col {
     display: flex;
     justify-content: center;
@@ -565,22 +580,26 @@
     background: var(--card-color);
   }
 
+  /*
+   * Tablet e celular: altura pelo conteúdo (antes havia um mínimo de 440px e o
+   * card ocupava a coluna toda, sobrando muito espaço vazio). Na mesma linha,
+   * os cards continuam com a mesma altura porque a coluna estica o card.
+   */
   @media (max-width: 960px) {
     .custom-card {
-      max-width: 100%;
-      min-height: 440px;
-    }
-  }
-
-  /* Uma coluna no celular: altura pelo conteúdo, sem o vazio de 440px. */
-  @media (max-width: 599px) {
-    .custom-card {
+      max-width: 360px;
       min-height: 0;
     }
 
     .card-description {
       min-height: 0;
-      margin-bottom: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+  }
+
+  @media (max-width: 599px) {
+    .custom-card {
+      max-width: 420px;
     }
   }
 
@@ -660,10 +679,15 @@
     margin-bottom: 0.5rem;
   }
 
+  .strip-ctrls {
+    display: flex;
+    flex-shrink: 0;
+    gap: 0.5rem;
+  }
+
   .strip-ctrls .ctrl-btn {
     background: #fff;
     box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
-    margin-left: 0.25rem;
   }
 
   .strip-frame {
@@ -722,41 +746,26 @@
     height: 2.75rem;
   }
 
-  .float-nav {
-    display: none;
-  }
-
+  /*
+   * Celular: o carrossel vai de borda a borda e o próximo card aparece na
+   * lateral, indicando que dá para arrastar. As setas ficam só no cabeçalho
+   * (antes flutuavam por cima das bordas dos cards).
+   */
   @media (max-width: 600px) {
-    .strip-header .strip-ctrls {
-      display: none;
+    .strip-ctrls .ctrl-btn {
+      width: 40px;
+      height: 40px;
     }
 
-    .float-nav {
-      position: absolute;
-      top: calc(50% - 1rem);
-      left: -0.5rem;
-      right: -0.5rem;
-      transform: translateY(-50%);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding-inline: 0;
-      pointer-events: none;
-      z-index: 3;
-    }
-    .float-nav .ctrl-btn {
-      pointer-events: auto;
-      width: 36px;
-      height: 36px;
-      min-width: 36px;
-      border-radius: 999px;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
-      background: #fff;
+    .strip-viewport {
+      margin-inline: calc(-1 * clamp(1rem, 4vw, 2.5rem));
+      padding-inline: clamp(1rem, 4vw, 2.5rem);
+      scroll-padding-inline: clamp(1rem, 4vw, 2.5rem);
     }
 
     .strip-track {
-      --cards-per-page: 1;
-      --strip-gap: 10px;
+      --strip-gap: 12px;
+      grid-auto-columns: 86%;
     }
   }
 
