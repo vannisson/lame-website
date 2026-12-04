@@ -16,5 +16,3 @@ sourceUrl: ''
 ---
 
 Artigo publicado no Web of Conferences (2024).
-
-<PublicationDetail />

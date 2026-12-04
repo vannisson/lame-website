@@ -14,5 +14,3 @@ sourceUrl: ''
 ---
 
 Artigo publicado na Revista Linguagem em Foco (2023).
-
-<PublicationDetail />

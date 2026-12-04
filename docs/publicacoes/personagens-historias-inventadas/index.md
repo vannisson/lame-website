@@ -35,5 +35,3 @@ cotidiano, com nomes de amigos e familiares, apresentados geralmente de forma in
 Isabel, João... Concluímos que, mesmo em textos escritos por alunos imersos em realidades culturais
 distintas, esta forma de nomeação aproxima suas histórias, assim como nos ajuda a caracterizar o
 processo criativo de alunos dessa faixa etária.
-
-<PublicationDetail />

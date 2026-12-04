@@ -20,5 +20,3 @@ sujeito-língua presente em autores como Saussure, Benveniste, Jakobson e Derrid
 articular esta relação com aquilo que seus dados produzem enquanto efeito sobre sua escuta atenta e
 sensível. Com isto, ela consegue articular com mestria os embates teóricos e o ciframento das letras
 das crianças.
-
-<PublicationDetail />

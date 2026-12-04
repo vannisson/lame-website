@@ -34,5 +34,3 @@ de coesão por formas pronominais para manter a referência interna, o que justi
 substituição lexical no texto escrito. Desse modo, esta pesquisa contribui para a compreensão dos
 processos referenciais na produção textual de alunos recém-alfabetizados, destacando o papel da
 escritura a dois na construção da textualidade em contos etiológicos.
-
-<PublicationDetail />

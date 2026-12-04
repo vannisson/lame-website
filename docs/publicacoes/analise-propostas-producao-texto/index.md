@@ -34,5 +34,3 @@ dos dados revelou que as coleções contemplam de forma satisfatória as metas e
 e estimulam os processos de planejamento, revisão e reelaboração do texto. Os dados obtidos na
 pesquisa nos ajudam a compreender como a criatividade é incentivada nos livros didáticos por meio
 das propostas de produção de texto.
-
-<PublicationDetail />

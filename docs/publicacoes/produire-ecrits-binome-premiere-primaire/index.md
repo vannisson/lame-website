@@ -16,5 +16,3 @@ sourceUrl: ''
 ---
 
 Artigo publicado na Revista Le français aujourd'hui (2025).
-
-<PublicationDetail />

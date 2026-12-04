@@ -36,5 +36,3 @@ de acordo com os critérios estabelecidos pela literatura, e que atingiram maior
 critérios de intertextualidade definidos na pesquisa. Os resultados apontaram a proporção de 65% de
 critérios de intertextualidade. As reflexões sobre os dados e sobre os resultados obtidos apontaram
 para a apresentação de uma proposta de definição de criatividade.
-
-<PublicationDetail />

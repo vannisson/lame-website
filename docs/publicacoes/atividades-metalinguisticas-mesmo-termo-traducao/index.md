@@ -16,5 +16,3 @@ sourceUrl: 'https://doi.org/10.5007/2175-7968.2024.e96299'
 ---
 
 Artigo publicado nos Cadernos de Tradução (v. 44, p. 1-23, 2024).
-
-<PublicationDetail />

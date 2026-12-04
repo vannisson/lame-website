@@ -12,5 +12,3 @@ year: '1990'
 download: ''
 sourceUrl: ''
 ---
-
-<PublicationDetail />

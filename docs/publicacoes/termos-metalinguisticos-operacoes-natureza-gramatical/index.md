@@ -16,5 +16,3 @@ sourceUrl: 'https://doi.org/10.17398/1988-8430.35.2.45'
 ---
 
 Artigo publicado na Revista Tejuelo — Didáctica de la Lengua y la Literatura (2022).
-
-<PublicationDetail />

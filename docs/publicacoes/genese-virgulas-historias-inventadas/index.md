@@ -16,5 +16,3 @@ sourceUrl: 'https://doi.org/10.1590/1981-5794-e15203'
 ---
 
 Artigo publicado na Alfa — Revista de Linguística (2022).
-
-<PublicationDetail />

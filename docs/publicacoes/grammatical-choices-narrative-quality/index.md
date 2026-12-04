@@ -17,5 +17,3 @@ sourceUrl: ''
 
 Capítulo de livro publicado em "Development of Writing Skills in Children in Diverse Cultural
 Contexts" (2023).
-
-<PublicationDetail />

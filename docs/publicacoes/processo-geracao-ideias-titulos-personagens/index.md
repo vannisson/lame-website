@@ -16,5 +16,3 @@ sourceUrl: ''
 ---
 
 Capítulo publicado no livro "Escrita Colaborativa na sala de aula" (Pontes Editores, 2024).
-
-<PublicationDetail />

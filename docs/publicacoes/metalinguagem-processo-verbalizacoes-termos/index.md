@@ -16,5 +16,3 @@ sourceUrl: 'https://doi.org/10.11606/issn.2596-2477.i53p130-146'
 ---
 
 Artigo publicado na Manuscrítica — Revista de Crítica Genética (2024).
-
-<PublicationDetail />

@@ -14,5 +14,3 @@ sourceUrl: 'https://doi.org/10.21680/1517-7874.2023v25n2ID32722'
 ---
 
 Artigo publicado na Revista do Gelne (2023).
-
-<PublicationDetail />

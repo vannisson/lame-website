@@ -14,5 +14,3 @@ year: '2024'
 download: ''
 sourceUrl: ''
 ---
-
-<PublicationDetail />

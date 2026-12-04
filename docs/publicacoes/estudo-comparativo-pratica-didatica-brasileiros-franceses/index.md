@@ -17,5 +17,3 @@ sourceUrl: ''
 
 Tradução publicada no dossiê temático "Produção Textual Colaborativa e Atividades Metalinguísticas"
 da Revista Leitura (2025). Tradução de Eduardo Calil, Véronique Paolacci e Kall Anne Amorim.
-
-<PublicationDetail />

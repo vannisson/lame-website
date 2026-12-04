@@ -14,5 +14,3 @@ sourceUrl: 'https://doi.org/10.1590/S1678-4634202450264650por'
 ---
 
 Artigo publicado na Revista Educação e Pesquisa (2024).
-
-<PublicationDetail />

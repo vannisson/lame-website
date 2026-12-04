@@ -16,5 +16,3 @@ sourceUrl: ''
 ---
 
 Artigo publicado na Revista Leitura (2024).
-
-<PublicationDetail />

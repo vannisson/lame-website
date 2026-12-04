@@ -16,5 +16,3 @@ sourceUrl: ''
 ---
 
 Artigo publicado na Revista Letras de Hoje (2025).
-
-<PublicationDetail />

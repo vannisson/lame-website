@@ -34,5 +34,3 @@ registrado na pesquisa. Esses indícios suspendem transparências na escritura d
 sala de aula, ao apontar, para um triplo movimento, entre scriptor, texto em curso e o gênero
 histórias em quadrinhos, além de poder contribuir com discussões relativas à produção de texto, em
 contexto escolar.
-
-<PublicationDetail />

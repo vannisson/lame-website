@@ -35,5 +35,3 @@ momento de aprendizagem em que as alunas se encontram. Houve ainda na D2 uma que
 ao longo dos 16 processos, indicando alguma perda na qualidade da interação. Por fim, destacamos que
 a ROC representa o modo como os alunos estão pensando o texto em curso e o modo como,
 espontaneamente e em tempo real, constituem as operações metalinguísticas e textuais.
-
-<PublicationDetail />

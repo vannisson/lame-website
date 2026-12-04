@@ -14,5 +14,3 @@ year: '2025'
 download: ''
 sourceUrl: ''
 ---
-
-<PublicationDetail />

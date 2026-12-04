@@ -43,5 +43,3 @@ acerca da pontuação que deveria ser empregada no final deles. Interpretamos es
 uma insuficiência no ensino escolar acerca da vírgula e da sintaxe da língua escrita. Acreditamos
 que os resultados desta pesquisa podem não apenas revelar a importância do conhecimento sintático do
 uso da vírgula, mas também contribuir com as práticas de ensino dessa pontuação em contexto escolar.
-
-<PublicationDetail />

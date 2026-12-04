@@ -45,5 +45,3 @@ em sala, a pontuação como marca visível ao texto. Ao passo que a sociedade ev
 a refletir e construir seus próprios textos e a pontuar fará com que os alunos sejam seus próprios
 autores, impulsionando os discentes à criticidade e ao domínio das normas gramaticais aprendidas em
 sala de aula.
-
-<PublicationDetail />
