@@ -1,83 +1,85 @@
+<script setup lang="ts">
+  import ListHero from './list/ListHero.vue'
+  import ListPagination from './list/ListPagination.vue'
+  import EmptyState from './list/EmptyState.vue'
+  import { getContentEntries } from '../composables/useContentIndex'
+  import { useListing } from '../composables/useListing'
+  import { CONTENT_TYPES } from '../theme/contentTypes'
+
+  const config = CONTENT_TYPES.publicacao
+
+  /** Ano usado na ordenação: "2019-2021" ordena por 2019; sem ano vai para o fim. */
+  function sortYear(year: string) {
+    return Number(year.match(/\d{4}/)?.[0] ?? 0)
+  }
+
+  // Mais recentes primeiro; empate decidido pelo título.
+  const publications = getContentEntries(config.key)
+    .map(entry => ({
+      path: entry.path,
+      title: entry.title || 'Sem título',
+      authors: entry.authors.trim(),
+      conference: entry.conference,
+      year: entry.year,
+      download: entry.download,
+      sourceUrl: entry.sourceUrl,
+    }))
+    .sort(
+      (a, b) =>
+        sortYear(b.year) - sortYear(a.year) || a.title.localeCompare(b.title, 'pt-BR')
+    )
+
+  const { searchQuery, currentPage, filtered, totalPages, visible } = useListing(
+    () => publications,
+    item => [item.title, item.authors, item.conference, item.year]
+  )
+</script>
+
 <template>
-  <div class="page-wrapper publications-page">
-    <!-- ============ HERO ============ -->
-    <section class="hero">
-      <v-container class="site-container">
-        <h1 class="hero-title">Publicações</h1>
-        <p class="hero-subtitle">
-          Conheça os trabalhos científicos produzidos pelo
-          <span class="hero-highlight">coletivo LAME</span>
-        </p>
+  <div class="publications-page" :style="{ '--accent-color': config.color }">
+    <ListHero
+      v-model="searchQuery"
+      title="Publicações"
+      subtitle="Conheça os trabalhos científicos produzidos pelo"
+      highlight="coletivo LAME"
+      search-label="Pesquisar publicações"
+      placeholder="Título, autores, ano ou evento"
+    />
 
-        <!-- BUSCA -->
-        <div class="hero-search">
-          <div class="search-bar">
-            <v-icon size="18" class="search-icon-left">mdi-magnify</v-icon>
-
-            <input
-              v-model="searchQuery"
-              type="text"
-              class="search-input"
-              placeholder="Pesquisar por título, autores, ano ou conferência"
-            />
-          </div>
-        </div>
-      </v-container>
-    </section>
-
-    <!-- ============ LISTA DE PUBLICAÇÕES ============ -->
-    <section class="section-publications">
-      <v-container class="site-container">
-        <div
-          class="publications-list"
-          :class="{ 'list-empty': !filteredPublications.length }"
-        >
-          <article v-for="pub in visiblePublications" :key="pub.title" class="publication-card">
-            <!-- ÍCONE / STATUS -->
-            <div class="publication-icon-wrapper">
-              <div class="publication-icon-circle">
-                <v-icon size="26" class="publication-icon">mdi-file-document-outline</v-icon>
-              </div>
+    <section id="lista-publicacoes" class="section-publications">
+      <v-container class="list-container">
+        <div v-if="filtered.length" class="publications-list">
+          <article v-for="pub in visible" :key="pub.path" class="publication-card">
+            <div class="publication-icon-circle" aria-hidden="true">
+              <v-icon size="26" class="publication-icon">mdi-file-document-outline</v-icon>
             </div>
 
-            <!-- CONTEÚDO -->
             <div class="publication-body">
-              <!-- TÍTULO (link externo se disponível) -->
-              <template v-if="pub.sourceUrl">
+              <p class="publication-title" role="heading" aria-level="2">
                 <a
+                  v-if="pub.sourceUrl"
                   :href="pub.sourceUrl"
                   class="publication-title-link"
                   target="_blank"
-                  rel="noopener"
+                  rel="noopener noreferrer"
                 >
-                  <p class="publication-title">
-                    {{ pub.title }}
-                  </p>
-                </a>
-              </template>
-              <template v-else>
-                <p class="publication-title">
                   {{ pub.title }}
-                </p>
-              </template>
-
-              <!-- AUTORES -->
-              <p v-if="pub.authors" class="publication-authors">
-                {{ pub.authors }}
+                </a>
+                <template v-else>{{ pub.title }}</template>
               </p>
 
-              <!-- CONFERÊNCIA / LOCAL -->
+              <p v-if="pub.authors" class="publication-authors">{{ pub.authors }}</p>
+
               <p v-if="pub.conference || pub.year" class="publication-meta">
                 <span v-if="pub.conference">{{ pub.conference }}</span>
-                <span v-if="pub.conference && pub.year" class="dot">•</span>
+                <span v-if="pub.conference && pub.year" class="dot" aria-hidden="true">•</span>
                 <span v-if="pub.year">{{ pub.year }}</span>
               </p>
 
-              <!-- AÇÕES -->
               <div class="publication-actions">
                 <v-btn
                   class="publication-btn"
-                  color="green"
+                  :color="config.color"
                   variant="flat"
                   rounded
                   size="small"
@@ -92,14 +94,14 @@
 
                 <v-btn
                   class="publication-btn"
-                  color="green"
+                  :color="config.color"
                   variant="outlined"
                   rounded
                   size="small"
                   :disabled="!pub.sourceUrl"
                   :href="pub.sourceUrl || undefined"
                   :target="pub.sourceUrl ? '_blank' : undefined"
-                  :rel="pub.sourceUrl ? 'noopener' : undefined"
+                  :rel="pub.sourceUrl ? 'noopener noreferrer' : undefined"
                 >
                   <v-icon size="16" class="mr-1">mdi-open-in-new</v-icon>
                   Fonte
@@ -107,250 +109,32 @@
               </div>
             </div>
           </article>
-
-          <div v-if="!filteredPublications.length" class="empty-state">
-            <v-icon size="48" color="#b0bec5" class="empty-icon">mdi-file-search-outline</v-icon>
-            <p class="empty-title">Nenhuma publicação encontrada</p>
-            <p class="empty-subtitle">Não encontramos resultados para "{{ searchQuery }}".</p>
-          </div>
         </div>
 
-        <div v-if="filteredPublications.length" class="pagination-wrapper">
-          <v-btn
-            class="page-btn"
-            variant="outlined"
-            rounded
-            size="small"
-            :disabled="currentPage === 1"
-            @click="goToPage(currentPage - 1)"
-          >
-            <v-icon size="16" class="mr-1">mdi-chevron-left</v-icon>
-            Anterior
-          </v-btn>
+        <EmptyState
+          v-else
+          icon="mdi-file-search-outline"
+          title="Nenhuma publicação encontrada"
+          :query="searchQuery"
+        />
 
-          <div class="page-numbers">
-            <button
-              v-for="n in pageNumbers"
-              :key="n"
-              type="button"
-              class="page-number"
-              :class="{ active: n === currentPage }"
-              @click="goToPage(n)"
-            >
-              {{ n }}
-            </button>
-          </div>
-
-          <div class="page-input">
-            <label for="pub-page-input">Ir para</label>
-            <input
-              id="pub-page-input"
-              type="number"
-              :min="1"
-              :max="totalPages"
-              :value="currentPage"
-              @change="onPageInput($event)"
-            />
-            <span>/ {{ totalPages }}</span>
-          </div>
-
-          <v-btn
-            class="page-btn"
-            variant="outlined"
-            rounded
-            size="small"
-            :disabled="currentPage === totalPages"
-            @click="goToPage(currentPage + 1)"
-          >
-            Próxima
-            <v-icon size="16" class="ml-1">mdi-chevron-right</v-icon>
-          </v-btn>
-        </div>
+        <ListPagination
+          v-model="currentPage"
+          :total-pages="totalPages"
+          scroll-target="lista-publicacoes"
+        />
       </v-container>
     </section>
   </div>
 </template>
 
-<script setup lang="ts">
-  import { ref, computed, watch } from 'vue'
-  import { getContentEntries } from '../composables/useContentIndex'
-
-  type PublicationCard = {
-    title: string
-    authors: string
-    conference?: string
-    year?: string
-    download?: string
-    sourceUrl?: string
-  }
-
-  const searchQuery = ref('')
-  const publications = ref<PublicationCard[]>(
-    getContentEntries('publicacao')
-      .map(entry => ({
-        title: entry.title || 'Sem título',
-        authors: entry.authors,
-        conference: entry.conference,
-        year: entry.year,
-        download: entry.download,
-        sourceUrl: entry.sourceUrl,
-      }))
-      .sort((a, b) => {
-        const ay = Number(a.year) || 0
-        const by = Number(b.year) || 0
-        if (by !== ay) return by - ay
-        return (a.title || '').localeCompare(b.title || '', 'pt-BR')
-      })
-  )
-
-  // ✅ Agora 6 artigos por página com paginação
-  const PAGE_SIZE = 6
-  const currentPage = ref(1)
-
-  watch(
-    publications,
-    list => {
-      list.sort((a, b) => {
-        const ay = Number(a.year) || 0
-        const by = Number(b.year) || 0
-        return by - ay
-      })
-
-      currentPage.value = 1
-    },
-    { immediate: true }
-  )
-
-  const filteredPublications = computed(() => {
-    const q = searchQuery.value.trim().toLowerCase()
-    if (!q) return publications.value
-
-    return publications.value.filter(p => {
-      const fields = [p.title, p.authors, p.conference ?? '', p.year ?? '']
-      return fields.some(f => f.toLowerCase().includes(q))
-    })
-  })
-
-  const totalPages = computed(() =>
-    Math.max(1, Math.ceil(filteredPublications.value.length / PAGE_SIZE))
-  )
-
-  const pageNumbers = computed(() => {
-    const total = totalPages.value
-    const current = currentPage.value
-    const span = 2
-    const start = Math.max(1, current - span)
-    const end = Math.min(total, start + span * 2)
-    const adjustedStart = Math.max(1, end - span * 2)
-    const nums: number[] = []
-    for (let i = adjustedStart; i <= end; i++) nums.push(i)
-    return nums
-  })
-
-  const visiblePublications = computed(() => {
-    const start = (currentPage.value - 1) * PAGE_SIZE
-    return filteredPublications.value.slice(start, start + PAGE_SIZE)
-  })
-
-  function goToPage(page: number) {
-    const clamped = Math.min(Math.max(1, page), totalPages.value)
-    currentPage.value = clamped
-  }
-
-  function onPageInput(event: Event) {
-    const target = event.target as HTMLInputElement
-    const value = Number(target.value)
-    if (Number.isNaN(value)) return
-    goToPage(value)
-  }
-
-  // ao mudar a busca, volta para a primeira página
-  watch(searchQuery, () => {
-    currentPage.value = 1
-  })
-</script>
-
 <style scoped>
-  .publications-page {
-    background: #f3f4f6;
-  }
-
-  /* CONTAINER BASE */
-  .site-container {
-    max-width: 1200px;
-    margin-inline: auto;
-    padding-inline: clamp(1rem, 4vw, 2.5rem);
-  }
-
-  /* HERO */
-
-  .hero {
-    padding-top: 96px;
-    padding-bottom: 32px;
-  }
-
-  .hero-title {
-    font-weight: 800;
-    font-size: clamp(2.4rem, 3vw + 1rem, 3.1rem);
-    line-height: 1.1;
-    color: #0a0e1c;
-    text-align: center;
-    margin: 0 0 0.75rem;
-  }
-
-  .hero-subtitle {
-    text-align: center;
-    font-size: 0.98rem;
-    color: #5b6b7a;
-    margin: 0;
-  }
-
-  .hero-highlight {
-    color: #56b057;
-    font-weight: 600;
-  }
-
-  /* SEARCH BAR */
-
-  .hero-search {
-    margin-top: 2.25rem;
-    display: flex;
-    justify-content: center;
-  }
-
-  .search-bar {
-    display: flex;
-    align-items: center;
-    width: 100%;
-    max-width: 720px;
-    padding: 0.55rem 0.9rem;
-    border-radius: 999px;
-    background: #ffffff;
-    box-shadow: 0 7px 18px rgba(0, 0, 0, 0.12);
-    gap: 0.5rem;
-  }
-
-  .search-icon-left {
-    color: #818b9a;
-  }
-
-  .search-input {
-    flex: 1;
-    border: none;
-    outline: none;
-    font-size: 0.95rem;
-    color: #111827;
-    background: transparent;
-  }
-
-  .search-input::placeholder {
-    color: #a0aec0;
-  }
-
-  /* LISTA DE PUBLICAÇÕES */
-
+  .publications-page,
   .section-publications {
     background: #f3f4f6;
+  }
+
+  .section-publications {
     padding-bottom: 4rem;
     min-height: calc(100vh - 320px);
     display: flex;
@@ -361,25 +145,16 @@
     display: flex;
     flex-direction: column;
     gap: 1.5rem;
-    margin-top: 2rem;
-    min-height: 900px;
-  }
-
-  .publications-list.list-empty {
-    min-height: 0;
-    flex: 1;
-    align-items: center;
-    justify-content: center;
   }
 
   .publication-card {
     display: flex;
     align-items: flex-start;
-    border-radius: 24px;
-    background: #ffffff;
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
-    padding: 1.4rem 1.6rem;
     gap: 1.2rem;
+    padding: 1.4rem 1.6rem;
+    border-radius: 24px;
+    background: #fff;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
     transition:
       box-shadow 0.2s ease,
       transform 0.2s ease;
@@ -390,14 +165,11 @@
     box-shadow: 0 18px 40px rgba(0, 0, 0, 0.16);
   }
 
-  .publication-icon-wrapper {
-    flex-shrink: 0;
-    margin-top: 0.1rem;
-  }
-
   .publication-icon-circle {
+    flex-shrink: 0;
     width: 44px;
     height: 44px;
+    margin-top: 0.1rem;
     border-radius: 999px;
     background: #eaf5ea;
     display: flex;
@@ -406,36 +178,46 @@
   }
 
   .publication-icon {
-    color: #56b057;
+    color: var(--accent-color);
   }
 
   .publication-body {
     flex: 1;
-  }
-
-  .publication-title-link {
-    text-decoration: none;
-    color: inherit;
+    min-width: 0;
   }
 
   .publication-title {
+    margin: 0 0 0.25rem;
+    padding: 0;
+    border: 0;
     font-weight: 700;
     font-size: 1rem;
+    line-height: 1.5;
     color: #111827;
-    margin-bottom: 0.25rem;
+    overflow-wrap: anywhere;
+  }
+
+  .publication-title-link {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .publication-title-link:hover {
+    color: #3d8a3e;
+    text-decoration: underline;
   }
 
   .publication-authors {
+    margin: 0 0 0.35rem;
     font-size: 0.85rem;
     line-height: 1.5;
     color: #4b5563;
-    margin-bottom: 0.35rem;
   }
 
   .publication-meta {
+    margin: 0 0 0.8rem;
     font-size: 0.8rem;
     color: #6b7280;
-    margin-bottom: 0.8rem;
   }
 
   .publication-meta .dot {
@@ -444,127 +226,31 @@
 
   .publication-actions {
     display: flex;
-    gap: 0.6rem;
     flex-wrap: wrap;
+    gap: 0.6rem;
   }
 
   .publication-btn {
     text-transform: none;
     font-weight: 600;
+    letter-spacing: normal;
   }
 
-  /* PAGINAÇÃO */
-  .pagination-wrapper {
-    margin-top: 2rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 1rem;
-    flex-wrap: wrap;
+  @media (min-width: 701px) {
+    .publications-list {
+      min-height: 900px;
+    }
   }
-
-  .page-btn {
-    text-transform: none;
-    font-weight: 600;
-  }
-
-  .page-numbers {
-    display: flex;
-    gap: 0.4rem;
-    flex-wrap: wrap;
-  }
-
-  .page-number {
-    border: 1px solid #d1d5db;
-    background: #ffffff;
-    color: #111827;
-    border-radius: 10px;
-    padding: 0.35rem 0.7rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition:
-      background 0.15s ease,
-      color 0.15s ease,
-      border-color 0.15s ease;
-  }
-
-  .page-number:hover {
-    border-color: #56b057;
-    color: #3d8a3e;
-  }
-
-  .page-number.active {
-    background: #56b057;
-    border-color: #56b057;
-    color: #ffffff;
-  }
-
-  .page-input {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    font-size: 0.9rem;
-    color: #4b5563;
-  }
-
-  .page-input input {
-    width: 64px;
-    padding: 0.3rem 0.45rem;
-    border-radius: 8px;
-    border: 1px solid #d1d5db;
-    font-size: 0.9rem;
-  }
-
-  /* EMPTY */
-
-  .empty-state {
-    min-height: 350px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    gap: 0.5rem;
-    padding: 3rem 1rem;
-    grid-column: 1 / -1;
-  }
-
-  .empty-icon {
-    margin-bottom: 0.5rem;
-    opacity: 0.7;
-  }
-
-  .empty-title {
-    font-size: 1.25rem;
-    font-weight: 600;
-    color: #4a5568;
-    margin: 0;
-  }
-
-  .empty-subtitle {
-    font-size: 0.95rem;
-    color: #9ca3af;
-    margin: 0;
-  }
-
-  /* RESPONSIVO */
 
   @media (max-width: 700px) {
-    .hero {
-      padding-top: 88px;
-    }
-
-    .hero-title,
-    .hero-subtitle {
-      text-align: left;
-    }
-
-    .hero-search {
-      justify-content: flex-start;
-    }
-
     .publication-card {
-      padding: 1.2rem 1.2rem;
+      gap: 0.9rem;
+      padding: 1.2rem;
+    }
+
+    .publication-icon-circle {
+      width: 38px;
+      height: 38px;
     }
   }
 </style>
