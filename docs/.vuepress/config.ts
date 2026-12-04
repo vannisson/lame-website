@@ -4,8 +4,9 @@ import { viteBundler } from '@vuepress/bundler-vite'
 
 import { description } from '../../package.json'
 import { generateContentIndex } from '../../scripts/generate-content-index.mjs'
+import { DEFAULT_OG_IMAGE, SITE_URL, customHead, jsonLd, ogp } from './theme/seo'
 
-const siteUrl = 'https://lame.eco.br'
+const siteUrl = SITE_URL
 
 const contentIndexPlugin = {
   name: 'content-index',
@@ -71,7 +72,7 @@ export default defineUserConfig({
       'link',
       {
         rel: 'stylesheet',
-        href: 'https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap',
+        href: 'https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap',
       },
     ],
     // Trava a rolagem enquanto a tela de carregamento (que vem no HTML) está visível.
@@ -125,12 +126,16 @@ export default defineUserConfig({
           url: siteUrl,
         },
         autoDescription: true,
-        fallBackImage: `${siteUrl}/imgs/home/home_02.webp`,
+        // Imagens de compartilhamento em JPG: WhatsApp e LinkedIn não exibem WebP de forma confiável.
+        fallBackImage: DEFAULT_OG_IMAGE,
         canonical: (page) => `${siteUrl}${page.path}`,
         isArticle: (page) =>
           /^\/(?:publicacoes|noticias|materiais|videos|pesquisas)\/[^/]+\/$/.test(
             page.path
           ),
+        ogp,
+        jsonLd,
+        customHead,
       },
       sitemap: {
         changefreq: 'weekly',

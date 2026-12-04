@@ -10,6 +10,7 @@ authors: >
 
 conference: 'UFAL — Mestrado'
 year: '2014'
+description: 'A partir de um campo de investigação interdisciplinar envolvendo a Crítica Genética, a Linguística da Enunciação e a Didática da Escrita, este trabalho visa…'
 
 download: ''
 sourceUrl: 'http://www.repositorio.ufal.br/jspui/handle/riufal/5010'

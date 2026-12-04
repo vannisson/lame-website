@@ -10,6 +10,7 @@ authors: >
 
 conference: 'Revista Leitura'
 year: '2024'
+description: 'Artigo publicado na Revista Leitura (2024). Autoria: Eduardo Calil e Juliana de Araújo de Melo.'
 
 download: ''
 sourceUrl: ''

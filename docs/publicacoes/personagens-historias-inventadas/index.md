@@ -10,6 +10,7 @@ authors: >
 
 conference: 'UFAL — Mestrado'
 year: '2012'
+description: 'Este trabalho pretende discutir, a partir da noção de "dialogismo bakhtiniano" entendida como elemento constitutivo de todo e qualquer discurso, os nomes de…'
 
 download: ''
 sourceUrl: 'http://www.repositorio.ufal.br/jspui/handle/123456789/15763'

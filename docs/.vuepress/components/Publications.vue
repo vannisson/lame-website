@@ -56,16 +56,7 @@
 
             <div class="publication-body">
               <p class="publication-title" role="heading" aria-level="2">
-                <a
-                  v-if="pub.sourceUrl"
-                  :href="pub.sourceUrl"
-                  class="publication-title-link"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {{ pub.title }}
-                </a>
-                <template v-else>{{ pub.title }}</template>
+                <RouterLink :to="pub.path" class="publication-title-link">{{ pub.title }}</RouterLink>
               </p>
 
               <p v-if="pub.authors" class="publication-authors">{{ pub.authors }}</p>
@@ -76,32 +67,33 @@
                 <span v-if="pub.year">{{ pub.year }}</span>
               </p>
 
-              <div class="publication-actions">
+              <!-- Só mostra os botões disponíveis: botões desabilitados poluíam a maioria dos cards. -->
+              <div v-if="pub.download || pub.sourceUrl" class="publication-actions">
                 <v-btn
+                  v-if="pub.download"
                   class="publication-btn"
                   :color="config.color"
                   variant="flat"
                   rounded
                   size="small"
-                  :disabled="!pub.download"
-                  :href="pub.download || undefined"
-                  :target="pub.download ? '_blank' : undefined"
-                  :rel="pub.download ? 'noopener' : undefined"
+                  :href="pub.download"
+                  target="_blank"
+                  rel="noopener"
                 >
                   <v-icon size="16" class="mr-1">mdi-download</v-icon>
                   Baixar
                 </v-btn>
 
                 <v-btn
+                  v-if="pub.sourceUrl"
                   class="publication-btn"
                   :color="config.color"
                   variant="outlined"
                   rounded
                   size="small"
-                  :disabled="!pub.sourceUrl"
-                  :href="pub.sourceUrl || undefined"
-                  :target="pub.sourceUrl ? '_blank' : undefined"
-                  :rel="pub.sourceUrl ? 'noopener noreferrer' : undefined"
+                  :href="pub.sourceUrl"
+                  target="_blank"
+                  rel="noopener noreferrer"
                 >
                   <v-icon size="16" class="mr-1">mdi-open-in-new</v-icon>
                   Fonte
@@ -197,14 +189,16 @@
     overflow-wrap: anywhere;
   }
 
+  /* !important: o tema sublinha e muda o peso de todo link dentro do conteúdo. */
   .publication-title-link {
     color: inherit;
-    text-decoration: none;
+    font-weight: inherit !important;
+    text-decoration: none !important;
   }
 
   .publication-title-link:hover {
     color: #3d8a3e;
-    text-decoration: underline;
+    text-decoration: underline !important;
   }
 
   .publication-authors {
@@ -215,7 +209,7 @@
   }
 
   .publication-meta {
-    margin: 0 0 0.8rem;
+    margin: 0;
     font-size: 0.8rem;
     color: #6b7280;
   }
@@ -226,6 +220,7 @@
 
   .publication-actions {
     display: flex;
+    margin-top: 0.8rem;
     flex-wrap: wrap;
     gap: 0.6rem;
   }

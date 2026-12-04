@@ -10,6 +10,7 @@ authors: >
 
 conference: "Revista Le français aujourd'hui"
 year: '2025'
+description: 'Artigo publicado na Revista Le français aujourd''hui (2025). Autoria: Véronique Paolacci, Eduardo Calil e Florence Mauroux.'
 
 download: ''
 sourceUrl: ''

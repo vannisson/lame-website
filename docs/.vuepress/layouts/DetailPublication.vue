@@ -3,11 +3,12 @@
   import { usePageData, usePageFrontmatter } from '@vuepress/client'
   import SiteShell from '../components/SiteShell.vue'
   import { CONTENT_TYPES } from '../theme/contentTypes'
+  import { getContentEntries } from '../composables/useContentIndex'
 
   /**
-   * Página individual de uma publicação. Não é linkada pela listagem (que leva
-   * direto à fonte), mas existe no sitemap e chega por buscadores — por isso
-   * agora tem navbar, rodapé e um caminho de volta para a lista.
+   * Página individual de uma publicação. O título na listagem leva para cá;
+   * é também a página indexada pelo Google e pelo Google Acadêmico (ver
+   * theme/seo.ts), por isso mostra autores, veículo e o resumo.
    */
   const page = usePageData()
   const fm = usePageFrontmatter<Record<string, any>>()
@@ -19,6 +20,9 @@
   const year = computed(() => fm.value.year || '')
   const download = computed(() => fm.value.download || '')
   const sourceUrl = computed(() => fm.value.sourceUrl || '')
+  const hasBody = computed(
+    () => getContentEntries(CONTENT_TYPES.publicacao.key).find(e => e.path === page.value.path)?.hasBody ?? false
+  )
 </script>
 
 <template>
@@ -47,7 +51,12 @@
             </div>
           </div>
 
-          <div class="detail-actions">
+          <section v-if="hasBody" class="detail-about" aria-labelledby="sobre-publicacao">
+            <h2 id="sobre-publicacao" class="detail-about-title">Sobre a publicação</h2>
+            <Content class="detail-about-body" />
+          </section>
+
+          <div v-if="download || sourceUrl" class="detail-actions">
             <v-btn
               v-if="download"
               class="detail-btn"
@@ -64,15 +73,15 @@
             </v-btn>
 
             <v-btn
+              v-if="sourceUrl"
               class="detail-btn"
               :color="accent"
               variant="outlined"
               rounded
               size="small"
-              :href="sourceUrl || undefined"
-              :target="sourceUrl ? '_blank' : undefined"
-              :rel="sourceUrl ? 'noopener noreferrer' : undefined"
-              :disabled="!sourceUrl"
+              :href="sourceUrl"
+              target="_blank"
+              rel="noopener noreferrer"
             >
               <v-icon size="16" class="mr-1">mdi-open-in-new</v-icon>
               Fonte original
@@ -175,11 +184,48 @@
     margin-inline: 0.35rem;
   }
 
+  .detail-header:last-child {
+    margin-bottom: 0;
+  }
+
+  .detail-header + .detail-actions {
+    margin-top: 0;
+  }
+
+  .detail-about {
+    margin-top: 0.25rem;
+    padding-top: 1.2rem;
+    border-top: 1px solid #e5e7eb;
+  }
+
+  .detail-about-title {
+    margin: 0 0 0.6rem;
+    padding: 0;
+    border: 0;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #3d8a3e;
+  }
+
+  .detail-about-body :deep(p) {
+    margin: 0 0 0.75rem;
+    font-size: 0.95rem;
+    line-height: 1.7;
+    color: #374151;
+    hyphens: auto;
+  }
+
+  .detail-about-body :deep(p:last-child) {
+    margin-bottom: 0;
+  }
+
   .detail-actions {
     display: flex;
     flex-wrap: wrap;
     gap: 0.7rem;
-    margin-top: 0.75rem;
+    margin-top: 1.4rem;
   }
 
   .detail-btn {

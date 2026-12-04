@@ -9,6 +9,7 @@ authors: >
 
 conference: 'UFAL — Mestrado'
 year: '2024'
+description: 'Esta dissertação discute como alunos recém-alfabetizados referenciam personagens em contos etiológicos, examinando os processos referenciais presentes tanto…'
 
 download: ''
 sourceUrl: 'https://www.repositorio.ufal.br/bitstream/123456789/16704/1/A%20referencia%C3%A7%C3%A3o%20de%20personagens%20na%20constru%C3%A7%C3%A3o%20da%20textualidade%20em%20contos%20etiol%C3%B3gicos%20um%20estudo%20de%20escritura%20em%20ato%20envolvendo%20uma%20d%C3%ADade%20de%20rec%C3%A9m-alfabetizados.pdf'

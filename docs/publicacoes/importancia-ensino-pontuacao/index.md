@@ -10,6 +10,7 @@ authors: >
 
 conference: 'UFAL — Mestrado'
 year: '2023'
+description: 'Esta pesquisa investiga os métodos de ensino entre pesquisadores e professores brasileiros ao ensinar a pontuação nos anos iniciais em escolas públicas e…'
 
 download: ''
 sourceUrl: 'https://www.repositorio.ufal.br/jspui/handle/123456789/13425'

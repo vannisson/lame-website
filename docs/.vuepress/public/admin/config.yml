@@ -143,6 +143,18 @@ collections:
         required: false
         hint: 'DOI, site da revista ou do evento. Habilita o botão "Fonte" e o link no título.'
         pattern: ['^(https?://.+)?$', 'Use um endereço completo, começando com https://']
+      - label: 'Descrição curta'
+        name: 'description'
+        widget: 'text'
+        required: false
+        hint: 'Uma ou duas frases (até ~160 caracteres). É o texto que aparece no Google e ao compartilhar o link. Ex.: Artigo publicado na Revista Leitura (2024). Autoria: Fulana e Ciclano.'
+      - label: 'Resumo'
+        name: 'body'
+        widget: 'markdown'
+        required: false
+        buttons: ['bold', 'italic', 'link']
+        editor_components: []
+        hint: 'Resumo (abstract) ou nota sobre a publicação. Aparece na página da publicação e ajuda o Google Acadêmico a indexá-la.'
 
   # ============== VÍDEOS ==============
   - name: 'videos'

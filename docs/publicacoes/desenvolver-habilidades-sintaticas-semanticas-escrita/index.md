@@ -10,6 +10,7 @@ authors: >
 
 conference: 'Pontes Editores — Capítulo de livro'
 year: '2024'
+description: 'Capítulo publicado no livro "Escrita Colaborativa na sala de aula" (Pontes Editores, 2024). Tradução de Kall Anne Amorim e Eduardo Calil. Autoria: Nathalie Rossi-Gensane e Véronique Paolacci.'
 
 download: ''
 sourceUrl: ''

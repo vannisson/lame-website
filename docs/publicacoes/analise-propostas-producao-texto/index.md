@@ -10,6 +10,7 @@ authors: >
 
 conference: 'UFAL — Mestrado'
 year: '2016'
+description: 'A produção de textos em livros didáticos de português (doravante LDP) das séries iniciais do Ensino Fundamental foi o objeto de estudo desta pesquisa que se…'
 
 download: ''
 sourceUrl: 'http://www.repositorio.ufal.br/jspui/handle/riufal/2917'

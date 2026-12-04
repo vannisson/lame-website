@@ -10,6 +10,7 @@ authors: >
 
 conference: 'Revista Letras de Hoje'
 year: '2025'
+description: 'Artigo publicado na Revista Letras de Hoje (2025). Autoria: Hozanete Lima, Eduardo Calil, João Artur Rodrigues Fernandes, Cristina Felipeto e Ana Luísa Costa.'
 
 download: ''
 sourceUrl: ''

@@ -8,6 +8,7 @@ authors: >
 
 conference: 'UFAL — Mestrado'
 year: '2014'
+description: 'Esta pesquisa propõe a criação de uma metodologia própria para a análise da criatividade em manuscritos de alunos recém-alfabetizados. Para isso…'
 
 download: ''
 sourceUrl: 'https://www.repositorio.ufal.br/handle/123456789/13245'

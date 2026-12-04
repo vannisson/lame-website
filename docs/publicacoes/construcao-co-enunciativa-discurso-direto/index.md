@@ -10,6 +10,7 @@ authors: >
 
 conference: 'UFAL — Mestrado'
 year: '2012'
+description: 'Este trabalho discute como se pode realizar a escritura do discurso direto, caracterizando a fala de personagens de histórias em quadrinhos, em sala de…'
 
 download: ''
 sourceUrl: 'https://www.repositorio.ufal.br/handle/riufal/359'

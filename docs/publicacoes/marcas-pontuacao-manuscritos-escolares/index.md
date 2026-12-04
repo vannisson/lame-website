@@ -10,6 +10,7 @@ authors: >
 
 conference: 'UFAL — Mestrado'
 year: '2023'
+description: 'Este trabalho apresenta um estudo de caso que tem como objetivo analisar o uso de vírgulas em manuscritos escolares produzidos, em díades, por alunos do 9º…'
 
 download: ''
 sourceUrl: 'https://www.repositorio.ufal.br/handle/123456789/12608'

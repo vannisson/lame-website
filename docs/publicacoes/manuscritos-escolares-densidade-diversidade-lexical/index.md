@@ -10,6 +10,7 @@ authors: >
 
 conference: 'UFAL — Mestrado'
 year: '2020'
+description: 'Dissertação de mestrado de Elian da Silva Santos (Universidade Federal de Alagoas, 2020), com orientação de Eduardo Calil de Oliveira.'
 
 download: ''
 sourceUrl: 'http://www.repositorio.ufal.br/jspui/handle/riufal/6932'

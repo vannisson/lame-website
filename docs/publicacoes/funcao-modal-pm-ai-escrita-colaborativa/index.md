@@ -8,6 +8,7 @@ authors: >
 
 conference: 'Revista do Gelne'
 year: '2023'
+description: 'Artigo publicado na Revista do Gelne (2023). Autoria: Islan Lisboa da Silva e Cristina Felipeto.'
 
 download: ''
 sourceUrl: 'https://doi.org/10.21680/1517-7874.2023v25n2ID32722'
