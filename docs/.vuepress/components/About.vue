@@ -4,9 +4,9 @@
 
     <!-- ============ HERO / NOSSA HISTÓRIA ============ -->
     <section class="hero">
-      <v-row class="hero-row" no-gutters align="center" justify="space-between">
+      <div class="hero-row">
         <!-- Imagem (esquerda) -->
-        <v-col cols="12" md="6" class="hero-image-col">
+        <div class="hero-image-col">
           <div class="hero-slider">
             <v-carousel
               v-model="historyIndex"
@@ -27,10 +27,10 @@
               </v-carousel-item>
             </v-carousel>
           </div>
-        </v-col>
+        </div>
 
         <!-- Card de texto (direita) -->
-        <v-col cols="12" md="6" class="hero-text-col">
+        <div class="hero-text-col">
           <div class="hero-card">
             <h1 class="hero-title">Nossa História</h1>
 
@@ -43,8 +43,8 @@
               escolar ao longo de mais de três décadas.
             </p>
           </div>
-        </v-col>
-      </v-row>
+        </div>
+      </div>
     </section>
 
     <!-- ============ O QUE FAZEMOS ============ -->
@@ -64,8 +64,8 @@
 
     <!-- ============ ONDE ESTAMOS ============ -->
     <section class="section section-where">
-      <v-row class="hero-row" no-gutters align="center" justify="space-between">
-        <v-col cols="12" md="6" class="hero-image-col">
+      <div class="hero-row">
+        <div class="hero-image-col">
           <div class="hero-slider">
             <v-carousel
               v-model="buildingIndex"
@@ -86,9 +86,9 @@
               </v-carousel-item>
             </v-carousel>
           </div>
-        </v-col>
+        </div>
         <!-- Card de texto (direita) -->
-        <v-col cols="12" md="6" class="hero-text-col">
+        <div class="hero-text-col">
           <div class="hero-card">
             <h2 class="hero-title">Onde estamos?</h2>
 
@@ -99,8 +99,8 @@
               coleta, observação e formação continuada, conectando ensino, pesquisa e extensão.
             </p>
           </div>
-        </v-col>
-      </v-row>
+        </div>
+      </div>
     </section>
 
     <!-- ============ COMO CHEGAR ============ -->
@@ -215,39 +215,51 @@
     padding-bottom: 80px;
   }
 
+  /*
+   * Imagem à esquerda (com respiro da borda) e card de texto encostado na
+   * borda direita. Grade em vez de v-row/v-col: antes a imagem tinha altura
+   * fixa e encostava na borda esquerda entre 960 e 1440px.
+   */
   .hero-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(1.5rem, 3vw, 3rem);
     width: 100%;
-    align-items: center !important;
-    margin: 0 !important;
+    padding-left: max(clamp(1rem, 4vw, 3rem), calc((100vw - 1600px) / 2));
   }
 
   .hero-image-col {
     display: flex;
     justify-content: center;
     align-items: center;
+    min-width: 0;
     z-index: 1;
   }
 
   .hero-slider {
     width: 100%;
-    max-width: 760px;
+    max-width: 820px;
     display: flex;
     flex-direction: column;
   }
 
   .hero-carousel {
+    width: 100%;
+    height: auto !important;
+    aspect-ratio: 16 / 9;
     border-radius: 32px;
     overflow: hidden;
     box-shadow: 0 22px 48px rgba(0, 0, 0, 0.18);
-    min-height: 0;
-    height: clamp(340px, 32vw, 440px) !important;
-    max-height: 440px;
-    aspect-ratio: 16 / 9;
+  }
+
+  .hero-carousel :deep(.v-window__container),
+  .hero-carousel :deep(.v-window-item),
+  .hero-carousel :deep(.v-carousel-item) {
+    height: 100%;
   }
 
   .hero-figure {
-    border-radius: 32px;
-    max-height: 520px;
     width: 100%;
     height: 100%;
     object-fit: cover;
@@ -259,25 +271,31 @@
     bottom: 10px;
   }
 
+  /* Indicadores discretos: os padrões do Vuetify cobriam boa parte da foto no celular. */
   :deep(.v-carousel__controls .v-btn) {
+    width: 24px;
+    height: 24px;
+    margin: 0 2px;
     color: #ffffff !important;
-    opacity: 0.9;
+    opacity: 0.7;
+  }
+
+  :deep(.v-carousel__controls .v-btn .v-icon) {
+    font-size: 10px;
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45));
   }
 
   :deep(.v-carousel__controls .v-btn.v-btn--active) {
     opacity: 1;
   }
 
-  .section-where .hero-figure {
-    max-width: 720px;
-    max-height: 440px;
-  }
-
   .hero-text-col {
     display: flex;
     align-items: flex-start;
+    min-width: 0;
     background-color: white;
     border-radius: 48px 0 0 48px;
+    box-shadow: 0 22px 48px rgba(0, 0, 0, 0.08);
   }
 
   .hero-card {
@@ -422,7 +440,7 @@
 
   /* ========== RESPONSIVO ========== */
 
-  @media (max-width: 959px) {
+  @media (max-width: 1099px) {
     .about-page {
       background-color: #f6f6f6;
     }
@@ -444,8 +462,9 @@
     }
 
     .hero-row {
-      flex-direction: column;
+      grid-template-columns: minmax(0, 1fr);
       gap: 1.25rem;
+      padding-left: 0;
     }
 
     .hero-image-col,
@@ -456,13 +475,8 @@
       padding: 0 !important;
     }
 
-    .hero-figure {
-      max-height: 420px;
-      margin-bottom: 0;
-    }
-
     .hero-slider {
-      max-width: 620px;
+      max-width: 100%;
     }
 
     .hero-text-col {
@@ -489,11 +503,6 @@
     }
 
     .hero-carousel {
-      height: clamp(220px, 60vw, 300px) !important;
-      border-radius: 22px;
-    }
-
-    .hero-figure {
       border-radius: 22px;
     }
 
