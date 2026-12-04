@@ -13,7 +13,7 @@
   /** Links disponíveis do pesquisador, na ordem em que aparecem nos cards. */
   export function researcherLinks(person: Researcher) {
     return [
-      { label: 'Lattes', icon: 'mdi-file-document-outline', href: person.lattes, external: true },
+      { label: 'Lattes', icon: 'mdi-school-outline', href: person.lattes, external: true },
       { label: 'CV', icon: 'mdi-file-document-outline', href: person.cv, external: true },
       { label: 'ORCID', icon: 'mdi-identifier', href: person.orcid, external: true },
       {
@@ -27,195 +27,365 @@
 </script>
 
 <script setup lang="ts">
-  defineProps<{ researcher: Researcher; hideRole?: boolean }>()
+  import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+
+  const props = withDefaults(
+    defineProps<{
+      researcher: Researcher
+      /** Linha abaixo do nome (país, vínculo...). */
+      subtitle?: string
+      /** Cor do grupo: barrinha do topo, subtítulo e ícones. */
+      accent?: string
+    }>(),
+    { subtitle: '', accent: '#f68700' }
+  )
+
+  const links = computed(() => researcherLinks(props.researcher))
+
+  /*
+   * Bio resumida em 5 linhas. O texto completo abre numa janela por cima da
+   * página, em vez de expandir o card: assim a grade não muda de altura e a
+   * pessoa não perde o lugar onde estava.
+   */
+  const bioRef = ref<HTMLElement | null>(null)
+  const canExpand = ref(false)
+  const open = ref(false)
+
+  function measure() {
+    const el = bioRef.value
+    if (el) canExpand.value = el.scrollHeight - el.clientHeight > 2
+  }
+
+  let observer: ResizeObserver | undefined
+  onMounted(() => {
+    measure()
+    observer = new ResizeObserver(measure)
+    if (bioRef.value) observer.observe(bioRef.value)
+  })
+  onBeforeUnmount(() => observer?.disconnect())
 </script>
 
 <template>
-  <article class="researcher-card">
-    <div class="card-avatar-wrapper">
+  <article class="rc" :style="{ '--rc-accent': accent }">
+    <header class="rc-head">
       <img
         :src="researcher.avatar"
         :alt="`Foto de ${researcher.name}`"
-        class="researcher-avatar"
-        width="120"
-        height="120"
+        class="rc-avatar"
+        width="88"
+        height="88"
         loading="lazy"
         decoding="async"
       />
-    </div>
-
-    <div class="card-content">
-      <h3 class="researcher-name">{{ researcher.name }}</h3>
-      <p v-if="researcher.role && !hideRole" class="researcher-role">{{ researcher.role }}</p>
-      <p v-if="researcher.bio" class="researcher-bio">{{ researcher.bio }}</p>
-
-      <div class="researcher-links">
-        <a
-          v-for="link in researcherLinks(researcher)"
-          :key="link.label"
-          :href="link.href"
-          class="link-chip"
-          v-bind="link.external ? { target: '_blank', rel: 'noopener noreferrer' } : {}"
-          :aria-label="`${link.label} de ${researcher.name}`"
-        >
-          <v-icon size="16" class="mr-1" aria-hidden="true">{{ link.icon }}</v-icon>
-          {{ link.label }}
-        </a>
+      <div class="rc-id">
+        <p class="rc-name" role="heading" aria-level="3">{{ researcher.name }}</p>
+        <p v-if="subtitle" class="rc-subtitle">{{ subtitle }}</p>
       </div>
-    </div>
+    </header>
+
+    <div v-if="researcher.bio" ref="bioRef" class="rc-bio">{{ researcher.bio }}</div>
+
+    <button
+      v-if="canExpand"
+      type="button"
+      class="rc-more"
+      aria-haspopup="dialog"
+      :aria-label="`Ler bio completa de ${researcher.name}`"
+      @click="open = true"
+    >
+      Ler bio completa
+      <v-icon size="18" aria-hidden="true">mdi-arrow-right</v-icon>
+    </button>
+
+    <footer v-if="links.length" class="rc-links">
+      <a
+        v-for="link in links"
+        :key="link.label"
+        :href="link.href"
+        class="rc-link"
+        v-bind="link.external ? { target: '_blank', rel: 'noopener noreferrer' } : {}"
+        :aria-label="`${link.label} de ${researcher.name}`"
+      >
+        <v-icon size="17" class="rc-link-icon" aria-hidden="true">{{ link.icon }}</v-icon>
+        {{ link.label }}
+      </a>
+    </footer>
+
+    <v-dialog v-model="open" max-width="640" scrollable :aria-label="`Bio de ${researcher.name}`">
+      <v-card class="rc-dialog" :style="{ '--rc-accent': accent }">
+        <header class="rc-dialog-head">
+          <img
+            :src="researcher.avatar"
+            alt=""
+            class="rc-avatar rc-avatar-lg"
+            width="104"
+            height="104"
+          />
+          <div class="rc-id">
+            <p class="rc-name rc-name-lg">{{ researcher.name }}</p>
+            <p v-if="subtitle" class="rc-subtitle">{{ subtitle }}</p>
+          </div>
+          <v-btn icon variant="text" class="rc-close" aria-label="Fechar" @click="open = false">
+            <v-icon>mdi-close</v-icon>
+          </v-btn>
+        </header>
+
+        <div class="rc-dialog-body">{{ researcher.bio }}</div>
+
+        <footer v-if="links.length" class="rc-links rc-dialog-links">
+          <a
+            v-for="link in links"
+            :key="link.label"
+            :href="link.href"
+            class="rc-link"
+            v-bind="link.external ? { target: '_blank', rel: 'noopener noreferrer' } : {}"
+          >
+            <v-icon size="17" class="rc-link-icon" aria-hidden="true">{{ link.icon }}</v-icon>
+            {{ link.label }}
+          </a>
+        </footer>
+      </v-card>
+    </v-dialog>
   </article>
 </template>
 
 <style scoped>
-  .researcher-card {
+  .rc {
+    position: relative;
     display: flex;
     flex-direction: column;
-    background: #f8fafc;
-    border-radius: 28px;
-    padding: clamp(1.25rem, 2.5vw, 1.75rem);
-    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.06);
-    height: 100%;
-    min-height: 420px;
+    width: 100%;
+    overflow: hidden;
+    padding: 1.6rem 1.5rem 1.25rem;
+    border: 1px solid #e8ebf0;
+    border-radius: 24px;
+    background: #ffffff;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
     transition:
       transform 0.2s ease,
       box-shadow 0.2s ease;
   }
 
-  .researcher-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
+  /* Barrinha do grupo no topo do card. */
+  .rc::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 4px;
+    background: var(--rc-accent);
   }
 
-  .card-avatar-wrapper {
+  .rc:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 16px 36px rgba(15, 23, 42, 0.1);
+  }
+
+  .rc-head {
     display: flex;
-    justify-content: center;
-    margin-bottom: clamp(1rem, 2vw, 1.5rem);
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
   }
 
-  .researcher-avatar {
-    width: 120px;
-    height: 120px;
-    border: 6px solid #ffffff;
+  .rc-avatar {
+    flex-shrink: 0;
+    width: 88px;
+    height: 88px;
+    border: 4px solid #ffffff;
     border-radius: 50%;
-    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
     object-fit: cover;
-    object-position: center;
     background: #e5e7eb;
+    box-shadow:
+      0 0 0 2px color-mix(in srgb, var(--rc-accent) 35%, transparent),
+      0 8px 18px rgba(0, 0, 0, 0.12);
   }
 
-  .card-content {
-    display: flex;
-    flex-direction: column;
-    flex-grow: 1;
+  .rc-id {
+    min-width: 0;
   }
 
-  .researcher-name {
-    margin: 0 0 clamp(0.3rem, 0.8vw, 0.5rem);
+  .rc-name {
+    margin: 0;
     padding: 0;
     border: 0;
+    font-size: 1.08rem;
     font-weight: 700;
-    font-size: clamp(1rem, 1.3vw, 1.15rem);
-    color: #0a0e1c;
-    text-align: center;
     line-height: 1.3;
+    color: #0a0e1c;
   }
 
-  .researcher-role {
-    margin: 0 0 clamp(0.5rem, 1vw, 0.8rem);
-    font-size: clamp(0.8rem, 1vw, 0.9rem);
-    color: #ff8800;
-    font-weight: 500;
-    text-align: center;
+  .rc-subtitle {
+    margin: 0.2rem 0 0;
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: color-mix(in srgb, var(--rc-accent) 80%, #000);
   }
 
-  /* O tema dá margens extras a um h3 que abre o bloco (e ao <p> seguinte). */
-  .card-content > .researcher-name {
-    margin-bottom: clamp(0.3rem, 0.8vw, 0.5rem);
+  .rc-bio {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 5;
+    line-clamp: 5;
+    overflow: hidden;
+    font-size: 0.92rem;
+    line-height: 1.65;
+    color: #334155;
+    text-align: left;
+    hyphens: manual;
   }
 
-  .card-content > .researcher-name + p {
-    margin-top: 0;
-  }
-
-  .researcher-bio {
-    margin: 0 0 clamp(0.75rem, 1.5vw, 1rem);
-    font-size: clamp(0.85rem, 1vw, 0.95rem);
-    line-height: 1.6;
-    color: #003b52;
-    text-align: justify;
-    flex-grow: 1;
-  }
-
-  .researcher-links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: clamp(0.3rem, 0.8vw, 0.5rem);
-    justify-content: center;
-  }
-
-  .link-chip {
+  .rc-more {
+    align-self: flex-start;
     display: inline-flex;
     align-items: center;
-    padding: clamp(0.35rem, 0.6vw, 0.5rem) clamp(0.6rem, 1vw, 0.75rem);
-    border-radius: 999px;
-    background: #0a0e1c;
-    box-shadow: 0 3px 9px rgba(10, 14, 28, 0.4);
-    color: #fff;
-    font-size: clamp(0.8rem, 0.95vw, 0.9rem);
-    font-weight: 500;
-    text-decoration: none !important;
-    white-space: nowrap;
-    transition:
-      transform 0.12s ease,
-      box-shadow 0.12s ease;
+    gap: 0.1rem;
+    min-height: 36px;
+    margin-top: 0.35rem;
+    padding: 0 0.25rem 0 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: color-mix(in srgb, var(--rc-accent) 80%, #000);
+    cursor: pointer;
   }
 
-  .link-chip:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.35);
+  .rc-more .v-icon {
+    margin-left: 0.15rem;
+    transition: transform 0.15s ease;
   }
 
-  /* Justificado só com hifenização; em colunas estreitas, alinhado à esquerda. */
-  .researcher-bio {
-    hyphens: auto;
+  .rc-more:hover .v-icon {
+    transform: translateX(3px);
   }
 
-  @media (max-width: 960px) {
-    .researcher-bio {
-      text-align: left;
-    }
+  /* ===== Janela com a bio completa ===== */
+  .rc-dialog {
+    position: relative;
+    overflow: hidden;
+    border-radius: 28px !important;
   }
 
-  @media (max-width: 600px) {
-    .researcher-card {
-      min-height: 0;
-      padding: clamp(1rem, 2vw, 1.5rem);
-    }
+  .rc-dialog::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 1;
+    height: 5px;
+    background: var(--rc-accent);
+  }
 
-    .researcher-name {
-      font-size: 1rem;
-    }
+  .rc-dialog-head {
+    display: flex;
+    align-items: center;
+    gap: 1.1rem;
+    padding: 1.9rem 1.5rem 1rem 1.75rem;
+  }
 
-    /* Texto justificado em coluna estreita cria "rios" de espaço: alinhado à esquerda. */
-    .researcher-bio {
-      text-align: left;
-      font-size: 0.9rem;
-    }
+  .rc-avatar-lg {
+    width: 104px;
+    height: 104px;
+  }
+
+  .rc-name-lg {
+    font-size: 1.3rem;
+  }
+
+  .rc-close {
+    align-self: flex-start;
+    margin-left: auto;
+    color: #475569;
+  }
+
+  .rc-dialog-body {
+    overflow-y: auto;
+    padding: 0.25rem 1.75rem 1.25rem;
+    font-size: 0.98rem;
+    line-height: 1.75;
+    color: #334155;
+  }
+
+  .rc-dialog-links {
+    margin: 0 1.75rem;
+    padding-bottom: 1.5rem;
   }
 
   @media (max-width: 480px) {
-    .card-avatar-wrapper {
-      margin-bottom: 0.75rem;
+    .rc-dialog-head {
+      padding: 1.6rem 1rem 0.75rem 1.25rem;
     }
 
-    .researcher-links {
-      gap: 0.25rem;
+    .rc-avatar-lg {
+      width: 80px;
+      height: 80px;
     }
 
-    .link-chip {
-      min-height: 36px;
-      padding: 0.3rem 0.7rem;
-      font-size: 0.8rem;
+    .rc-name-lg {
+      font-size: 1.1rem;
+    }
+
+    .rc-dialog-body {
+      padding-inline: 1.25rem;
+    }
+
+    .rc-dialog-links {
+      margin-inline: 1.25rem;
+    }
+  }
+
+  .rc-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: auto;
+    padding-top: 1rem;
+    border-top: 1px solid #eef0f4;
+  }
+
+  /* Botão "Ler mais" e links não podem colar: o rodapé sempre começa abaixo. */
+  .rc-bio + .rc-links,
+  .rc-more + .rc-links {
+    margin-top: 1rem;
+  }
+
+  .rc-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 36px;
+    padding: 0 0.85rem;
+    border: 1px solid color-mix(in srgb, var(--rc-accent) 30%, #e5e7eb);
+    border-radius: 999px;
+    background: #ffffff;
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: #1f2937;
+    text-decoration: none !important;
+    white-space: nowrap;
+    transition:
+      background 0.15s ease,
+      border-color 0.15s ease;
+  }
+
+  .rc-link:hover {
+    border-color: var(--rc-accent);
+    background: color-mix(in srgb, var(--rc-accent) 10%, #ffffff);
+  }
+
+  .rc-link-icon {
+    color: var(--rc-accent);
+  }
+
+  @media (max-width: 480px) {
+    .rc {
+      padding: 1.35rem 1.1rem 1.1rem;
+    }
+
+    .rc-avatar {
+      width: 72px;
+      height: 72px;
     }
   }
 </style>

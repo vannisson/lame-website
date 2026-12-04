@@ -1,6 +1,7 @@
 <script setup lang="ts">
   import ResearcherCard, { type Researcher, researcherLinks } from './ResearcherCard.vue'
   import researchersData from '../data/researchers.json'
+  import { BRAND } from '../theme/contentTypes'
 
   const byName = (a: Researcher, b: Researcher) => a.name.localeCompare(b.name, 'pt-BR')
   const roleMatches = (r: Researcher, pattern: RegExp) => pattern.test(r.role ?? '')
@@ -8,25 +9,37 @@
   const leads: Researcher[] = researchersData.leads
   const students: Researcher[] = researchersData.brStudents
 
+  // Cada grupo tem uma cor: marca do título, barrinha dos cards e selo de contagem.
   const sections = [
-    { id: 'portugueses', title: 'Pesquisadores portugueses', people: researchersData.ptResearchers as Researcher[] },
-    { id: 'francesas', title: 'Pesquisadoras francesas', people: researchersData.frResearchers as Researcher[] },
+    {
+      id: 'portugueses',
+      title: 'Pesquisadores portugueses',
+      color: BRAND.green,
+      people: researchersData.ptResearchers as Researcher[],
+    },
+    {
+      id: 'francesas',
+      title: 'Pesquisadoras francesas',
+      color: BRAND.blue,
+      people: researchersData.frResearchers as Researcher[],
+    },
     {
       id: 'brasileiros',
       title: 'Pesquisadores brasileiros',
+      color: BRAND.orange,
       people: (researchersData.brResearchers as Researcher[]).filter(r => r.bio?.trim()).sort(byName),
     },
     {
       id: 'doutorandos',
       title: 'Doutorandos brasileiros',
+      color: BRAND.violet,
       people: students.filter(r => roleMatches(r, /doutorand/i)).sort(byName),
-      hideRole: true,
     },
     {
       id: 'mestrandos',
       title: 'Mestrandos brasileiros',
+      color: BRAND.rose,
       people: students.filter(r => roleMatches(r, /mestrand/i)).sort(byName),
-      hideRole: true,
     },
   ].filter(section => section.people.length)
 </script>
@@ -83,9 +96,15 @@
       :aria-labelledby="`grupo-${section.id}`"
     >
       <v-container class="site-container">
-        <h2 :id="`grupo-${section.id}`" class="section-title center">{{ section.title }}</h2>
+        <header class="group-head" :style="{ '--group-color': section.color }">
+          <span class="group-mark" aria-hidden="true" />
+          <h2 :id="`grupo-${section.id}`" class="group-title">{{ section.title }}</h2>
+          <span class="group-count">
+            {{ section.people.length }} {{ section.people.length === 1 ? 'pessoa' : 'pessoas' }}
+          </span>
+        </header>
 
-        <v-row class="researcher-grid" justify="center" align="stretch">
+        <v-row class="researcher-grid" align="start">
           <v-col
             v-for="person in section.people"
             :key="person.name"
@@ -95,7 +114,7 @@
             xl="3"
             class="d-flex"
           >
-            <ResearcherCard :researcher="person" :hide-role="section.hideRole" />
+            <ResearcherCard :researcher="person" :accent="section.color" />
           </v-col>
         </v-row>
       </v-container>
@@ -223,25 +242,67 @@
     background: #f5f7fa;
   }
 
-  .section-title {
-    padding: 0;
-    border: 0;
-    font-weight: 800;
-    font-size: clamp(1.6rem, 2.2vw + 0.4rem, 2.4rem);
-    line-height: 1.2;
-    color: #0a0e1c;
-    margin: 0 0 clamp(1.5rem, 3vw, 2rem);
-  }
 
   .center {
     text-align: center;
   }
 
+  /* Título do grupo alinhado à grade, com a cor do grupo (a mesma da barrinha dos cards). */
+  .group-head {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    margin: 0 0 clamp(1.5rem, 3vw, 2.25rem);
+  }
+
+  .group-mark {
+    flex-shrink: 0;
+    width: 6px;
+    height: 1.1em;
+    border-radius: 999px;
+    background: var(--group-color);
+    font-size: clamp(1.5rem, 1.6vw + 0.6rem, 2.1rem);
+  }
+
+  /* !important: o tema dá margin-top a todo h2 do conteúdo. */
+  .group-title {
+    margin: 0 !important;
+    padding: 0;
+    border: 0;
+    font-weight: 800;
+    font-size: clamp(1.5rem, 1.6vw + 0.6rem, 2.1rem);
+    line-height: 1.15;
+    color: #0a0e1c;
+  }
+
+  .group-count {
+    flex-shrink: 0;
+    margin-left: auto;
+    padding: 0.3rem 0.8rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--group-color) 12%, #ffffff);
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: color-mix(in srgb, var(--group-color) 75%, #000);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 480px) {
+    .group-head {
+      flex-wrap: wrap;
+      row-gap: 0.5rem;
+    }
+
+    .group-count {
+      margin-left: calc(6px + 0.85rem);
+    }
+  }
+
   /* ============ GRID RESPONSIVO ============ */
 
+  /* Só espaço vertical: o horizontal vem do padding das colunas (com column-gap a terceira coluna quebrava de linha). */
   .researcher-grid {
-    row-gap: clamp(1.25rem, 2vw, 2rem);
-    column-gap: clamp(0.75rem, 1.5vw, 1.25rem);
+    row-gap: clamp(0.5rem, 1vw, 1rem);
   }
 
   /* ============ LINK CHIPS ============ */
@@ -339,8 +400,7 @@
   @media (max-width: 480px) {
     .researcher-grid {
       width: 100%;
-      row-gap: 0.75rem;
-      column-gap: 0.5rem;
+      row-gap: 0.5rem;
     }
     .lead-links {
       gap: 0.25rem;
