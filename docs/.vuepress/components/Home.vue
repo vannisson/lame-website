@@ -1,12 +1,122 @@
+<script setup lang="ts">
+  import NewsCard from './NewsCard.vue'
+  import { onBeforeUnmount, onMounted, ref } from 'vue'
+  import { getContentEntries } from '../composables/useContentIndex'
+  import { formatDate } from '../composables/useListing'
+  import { BRAND, getContentType, type ContentTypeKey } from '../theme/contentTypes'
+
+  // ===== Cards de seções =====
+  type SectionCard = { title: string; description: string; icon: string; color: string; to: string }
+
+  const sectionRows: SectionCard[][] = [
+    [
+      {
+        title: 'Pesquisas',
+        description:
+          'Pesquisas e projetos de extensão coordenados pelo LAME, em parceria com escolas e instituições no Brasil e no exterior.',
+        icon: 'mdi-file-tree-outline',
+        color: BRAND.orange,
+        to: '/pesquisas/',
+      },
+      {
+        title: 'Publicações',
+        description:
+          'Artigos, livros e capítulos que divulgam resultados das pesquisas do LAME e apoiam o ensino e a aprendizagem de Língua Portuguesa.',
+        icon: 'mdi-book-open-variant',
+        color: BRAND.green,
+        to: '/publicacoes/',
+      },
+      {
+        title: 'Vídeos',
+        description:
+          'Registros audiovisuais do LAME para apoiar pesquisas, formações e práticas em sala de aula.',
+        icon: 'mdi-play-circle',
+        color: BRAND.blue,
+        to: '/videos/',
+      },
+    ],
+    [
+      {
+        title: 'Notícias',
+        description:
+          'Comunicados e atualizações do LAME, com informações sobre eventos e atividades.',
+        icon: 'mdi-newspaper-variant-outline',
+        color: BRAND.gold,
+        to: '/noticias/',
+      },
+      {
+        title: 'Materiais',
+        description:
+          'Materiais de apoio, referências e recursos para formação e pesquisa no LAME.',
+        icon: 'mdi-file-document-multiple-outline',
+        color: BRAND.cyan,
+        to: '/materiais/',
+      },
+    ],
+  ]
+
+  const stripLinks = [
+    { label: 'Vídeos', icon: 'mdi-play-circle', color: BRAND.blue, to: '/videos/' },
+    { label: 'Notícias', icon: 'mdi-newspaper-variant-outline', color: BRAND.gold, to: '/noticias/' },
+    { label: 'Materiais', icon: 'mdi-file-document-multiple-outline', color: BRAND.cyan, to: '/materiais/' },
+  ]
+
+  // ===== Novidades: os 9 conteúdos mais recentes =====
+  const NEWS_TYPES: ContentTypeKey[] = ['video', 'noticia', 'material']
+
+  const newsList = getContentEntries()
+    .map(entry => ({ entry, config: getContentType(entry.type) }))
+    .filter(({ config }) => config && NEWS_TYPES.includes(config.key))
+    .sort((a, b) => b.entry.sortKey - a.entry.sortKey)
+    .slice(0, 9)
+    .map(({ entry, config }) => ({
+      image: entry.cover,
+      type: config!.key,
+      title: entry.title,
+      description: entry.description,
+      date: formatDate(entry.sortKey, 'numeric'),
+      to: entry.path,
+    }))
+
+  // ===== Carrossel =====
+  // Quantos cards aparecem por vez é decidido no CSS (--cards-per-page); aqui só
+  // controlamos as setas. A rolagem por toque/trackpad usa scroll-snap nativo.
+  const strip = ref<HTMLElement | null>(null)
+  const atStart = ref(true)
+  const atEnd = ref(false)
+  const hasOverflow = ref(false)
+
+  function updateState() {
+    const el = strip.value
+    if (!el) return
+    const eps = 2
+    hasOverflow.value = el.scrollWidth - el.clientWidth > eps
+    atStart.value = el.scrollLeft <= eps
+    atEnd.value = el.scrollLeft + el.clientWidth >= el.scrollWidth - eps
+  }
+
+  function scroll(direction: -1 | 1) {
+    strip.value?.scrollBy({ left: direction * strip.value.clientWidth, behavior: 'smooth' })
+  }
+
+  let resizeObserver: ResizeObserver | undefined
+
+  onMounted(() => {
+    updateState()
+    resizeObserver = new ResizeObserver(updateState)
+    if (strip.value) resizeObserver.observe(strip.value)
+  })
+
+  onBeforeUnmount(() => resizeObserver?.disconnect())
+</script>
+
 <template>
   <div class="page-wrapper">
-    <img src="/imgs/home/background_sphere.svg" alt="" class="background-decor" />
+    <img src="/imgs/home/background_sphere.svg" alt="" aria-hidden="true" class="background-decor" />
 
-    <!-- Alinhado ao header -->
     <v-container fluid class="general-container site-container">
-      <!-- HERO: título + texto + imagem -->
+      <!-- HERO -->
       <v-row class="hero" align="center">
-        <!-- Texto -->
         <v-col cols="12" md="6" lg="5">
           <h1 class="hero-title">
             Laboratório do<br />
@@ -22,52 +132,39 @@
             linguístico.
           </p>
 
-          <v-btn class="cta" prepend-icon="mdi-compass-outline" @click="router.push('/about/')">
+          <v-btn class="cta" prepend-icon="mdi-compass-outline" to="/about/">
             Conheça nossa história
           </v-btn>
         </v-col>
 
-        <!-- Imagem -->
         <v-col cols="12" md="6" lg="6" class="d-flex justify-center">
-          <v-img
+          <img
             src="/imgs/home/home_01.webp"
             class="hero-image"
-            alt="Crianças estudando"
-            width="100%"
-            max-width="640"
-            cover
+            alt="Crianças estudando em sala de aula"
+            width="1015"
+            height="575"
+            fetchpriority="high"
           />
         </v-col>
       </v-row>
 
-      <!-- CARDS -->
-
-      <!-- BLOCO MEIO -->
+      <!-- O QUE ESTUDAMOS -->
       <div class="mid-bleed">
         <v-container class="site-container">
           <v-row class="mid-row" align="center">
-            <!-- Imagem -->
-            <v-col
-              cols="12"
-              md="6"
-              lg="6"
-              order="1"
-              order-md="1"
-              class="d-flex justify-center px-4"
-            >
-              <v-img
+            <v-col cols="12" md="6" lg="6" class="d-flex justify-center px-4">
+              <img
                 src="/imgs/home/home_02.webp"
                 class="mid-image"
-                alt="Crianças estudando"
-                width="100%"
-                max-width="640"
-                cover
+                alt="Crianças escrevendo em sala de aula"
+                width="1200"
+                height="675"
                 loading="lazy"
               />
             </v-col>
 
-            <!-- Texto -->
-            <v-col cols="12" md="6" lg="5" order="2" order-md="2" class="px-4">
+            <v-col cols="12" md="6" lg="5" class="px-4">
               <h2 class="section-title">O que estudamos?</h2>
               <p class="section-text">
                 Os integrantes do LAME realizam pesquisas para aprofundar conhecimento sobre a
@@ -77,11 +174,7 @@
                 produção textual. No LAME, também são analisados documentos curriculares e livros
                 didáticos.
               </p>
-              <v-btn
-                class="cta"
-                prepend-icon="mdi-account-group-outline"
-                @click="router.push('/pesquisadores/')"
-              >
+              <v-btn class="cta" prepend-icon="mdi-account-group-outline" to="/pesquisadores/">
                 Conheça nossos pesquisadores
               </v-btn>
             </v-col>
@@ -89,210 +182,96 @@
         </v-container>
       </div>
 
+      <!-- CARDS DAS SEÇÕES -->
       <div class="cards-block">
-        <v-row class="cards-row cards-row-primary" align="stretch" justify="center">
-          <!-- PESQUISAS (LARANJA) -->
-          <v-col cols="12" sm="6" md="4" class="card-col d-flex">
-            <v-card class="custom-card card-pesquisas" elevation="3">
+        <v-row
+          v-for="(row, rowIndex) in sectionRows"
+          :key="rowIndex"
+          class="cards-row"
+          :class="{ 'cards-row-primary': rowIndex === 0 }"
+          align="stretch"
+          justify="center"
+        >
+          <v-col
+            v-for="card in row"
+            :key="card.to"
+            cols="12"
+            sm="6"
+            md="4"
+            class="card-col d-flex"
+          >
+            <v-card class="custom-card" elevation="3" :style="{ '--card-color': card.color }">
               <div class="card-inner">
                 <div class="card-content">
-                  <div class="card-icon-wrapper icon-orange">
-                    <v-icon size="32" color="white">mdi-file-tree-outline</v-icon>
+                  <div class="card-icon-wrapper" aria-hidden="true">
+                    <v-icon size="32" color="white">{{ card.icon }}</v-icon>
                   </div>
-
-                  <p class="card-title">Pesquisas</p>
-                  <p class="card-description">
-                    Pesquisas e projetos de extensão coordenados pelo LAME, em parceria com escolas
-                    e instituições no Brasil e no exterior.
-                  </p>
+                  <p class="card-title" role="heading" aria-level="3">{{ card.title }}</p>
+                  <p class="card-description">{{ card.description }}</p>
                 </div>
 
                 <div class="card-actions">
-                  <v-btn variant="flat" class="card-link pill orange" to="/pesquisas/">
+                  <v-btn
+                    variant="flat"
+                    class="card-link pill"
+                    :to="card.to"
+                    :aria-label="`Saiba mais sobre ${card.title}`"
+                  >
                     Saiba mais
                   </v-btn>
                 </div>
 
-                <div class="card-bottom-bar bar-orange" />
-              </div>
-            </v-card>
-          </v-col>
-
-          <!-- PUBLICAÇÕES (VERDE) -->
-          <v-col cols="12" sm="6" md="4" class="card-col d-flex">
-            <v-card class="custom-card card-publicacoes" elevation="3">
-              <div class="card-inner">
-                <div class="card-content">
-                  <div class="card-icon-wrapper icon-green">
-                    <v-icon size="32" color="white">mdi-book-open-variant</v-icon>
-                  </div>
-
-                  <p class="card-title">Publicações</p>
-                  <p class="card-description">
-                    Artigos, livros e capítulos que divulgam resultados das pesquisas do LAME e
-                    apoiam o ensino e a aprendizagem de Língua Portuguesa.
-                  </p>
-                </div>
-
-                <div class="card-actions">
-                  <v-btn variant="flat" class="card-link pill green" to="/publicacoes/">
-                    Saiba mais
-                  </v-btn>
-                </div>
-
-                <div class="card-bottom-bar bar-green" />
-              </div>
-            </v-card>
-          </v-col>
-
-          <v-col cols="12" sm="6" md="4" class="card-col d-flex">
-            <v-card class="custom-card card-videos" elevation="3">
-              <div class="card-inner">
-                <div class="card-content">
-                  <div class="card-icon-wrapper icon-blue">
-                    <v-icon size="32" color="white">mdi-play-circle</v-icon>
-                  </div>
-
-                  <p class="card-title">Vídeos</p>
-                  <p class="card-description">
-                    Registros audiovisuais do LAME para apoiar pesquisas, formações e práticas em
-                    sala de aula.
-                  </p>
-                </div>
-
-                <div class="card-actions">
-                  <v-btn variant="flat" class="card-link pill blue" to="/videos/">
-                    Saiba mais
-                  </v-btn>
-                </div>
-
-                <div class="card-bottom-bar bar-blue" />
-              </div>
-            </v-card>
-          </v-col>
-        </v-row>
-
-        <v-row class="cards-row cards-row-secondary" align="stretch" justify="center">
-          <v-col cols="12" sm="6" md="4" class="card-col d-flex">
-            <v-card class="custom-card card-noticias" elevation="3">
-              <div class="card-inner">
-                <div class="card-content">
-                  <div class="card-icon-wrapper icon-gold">
-                    <v-icon size="32" color="white">mdi-newspaper-variant-outline</v-icon>
-                  </div>
-
-                  <p class="card-title">Notícias</p>
-                  <p class="card-description">
-                    Comunicados e atualizações do LAME, com informações sobre eventos e atividades.
-                  </p>
-                </div>
-
-                <div class="card-actions">
-                  <v-btn variant="flat" class="card-link pill gold" to="/noticias/">
-                    Saiba mais
-                  </v-btn>
-                </div>
-
-                <div class="card-bottom-bar bar-gold" />
-              </div>
-            </v-card>
-          </v-col>
-
-          <v-col cols="12" sm="6" md="4" class="card-col d-flex">
-            <v-card class="custom-card card-materiais" elevation="3">
-              <div class="card-inner">
-                <div class="card-content">
-                  <div class="card-icon-wrapper icon-cyan">
-                    <v-icon size="32" color="white">mdi-file-document-multiple-outline</v-icon>
-                  </div>
-
-                  <p class="card-title">Materiais</p>
-                  <p class="card-description">
-                    Materiais de apoio, referências e recursos para formação e pesquisa no LAME.
-                  </p>
-                </div>
-
-                <div class="card-actions">
-                  <v-btn variant="flat" class="card-link pill cyan" to="/materiais/">
-                    Saiba mais
-                  </v-btn>
-                </div>
-
-                <div class="card-bottom-bar bar-cyan" />
+                <div class="card-bottom-bar" />
               </div>
             </v-card>
           </v-col>
         </v-row>
       </div>
 
-      <!-- NOTÍCIAS -->
-      <section class="news-strip">
+      <!-- NOVIDADES -->
+      <section class="news-strip" aria-labelledby="novidades-titulo">
         <div class="strip-inner">
           <div class="strip-header">
-            <h2 class="section-title">Novidades do LAME</h2>
+            <h2 id="novidades-titulo" class="section-title">Novidades do LAME</h2>
 
-            <div class="strip-ctrls">
-              <v-btn
-                icon
-                class="ctrl-btn"
-                :disabled="atStart"
-                @click="scroll(-1)"
-                aria-label="Anterior"
-              >
+            <div v-if="hasOverflow" class="strip-ctrls">
+              <v-btn icon class="ctrl-btn" :disabled="atStart" aria-label="Novidades anteriores" @click="scroll(-1)">
                 <v-icon>mdi-chevron-left</v-icon>
               </v-btn>
-              <v-btn
-                icon
-                class="ctrl-btn"
-                :disabled="atEnd"
-                @click="scroll(1)"
-                aria-label="Próximo"
-              >
+              <v-btn icon class="ctrl-btn" :disabled="atEnd" aria-label="Próximas novidades" @click="scroll(1)">
                 <v-icon>mdi-chevron-right</v-icon>
               </v-btn>
             </div>
           </div>
 
-          <div class="float-nav">
-            <v-btn icon class="ctrl-btn" :disabled="!hasOverflow || atStart" @click="scroll(-1)">
-              <v-icon>mdi-chevron-left</v-icon>
-            </v-btn>
-            <v-btn icon class="ctrl-btn" :disabled="!hasOverflow || atEnd" @click="scroll(1)">
-              <v-icon>mdi-chevron-right</v-icon>
-            </v-btn>
-          </div>
+          <div class="strip-frame">
+            <div ref="strip" class="strip-viewport" @scroll.passive="updateState">
+              <div class="strip-track">
+                <NewsCard v-for="item in newsList" :key="item.to" v-bind="item" class="strip-card" />
+              </div>
+            </div>
 
-          <div class="strip-viewport" ref="strip" @scroll="onScroll">
-            <div class="strip-track" :style="{ '--cards-per-page': cardsPerPage }">
-              <template v-for="item in carouselItems" :key="item.key">
-                <NewsCard v-if="item.type === 'item'" v-bind="item.data" class="strip-card" />
-                <div v-else class="strip-filler" aria-hidden="true"></div>
-              </template>
+            <div v-if="hasOverflow" class="float-nav">
+              <v-btn icon class="ctrl-btn" :disabled="atStart" aria-label="Novidades anteriores" @click="scroll(-1)">
+                <v-icon>mdi-chevron-left</v-icon>
+              </v-btn>
+              <v-btn icon class="ctrl-btn" :disabled="atEnd" aria-label="Próximas novidades" @click="scroll(1)">
+                <v-icon>mdi-chevron-right</v-icon>
+              </v-btn>
             </div>
           </div>
 
           <p class="strip-subtitle">Veja mais em:</p>
           <div class="strip-footer">
             <v-btn
-              class="cta cta-blue"
-              prepend-icon="mdi-play-circle"
-              @click="router.push('/videos/')"
+              v-for="link in stripLinks"
+              :key="link.to"
+              class="cta"
+              :prepend-icon="link.icon"
+              :to="link.to"
+              :style="{ '--cta-color': link.color }"
             >
-              Vídeos
-            </v-btn>
-            <v-btn
-              class="cta cta-gold"
-              prepend-icon="mdi-newspaper-variant-outline"
-              @click="router.push('/noticias/')"
-            >
-              Notícias
-            </v-btn>
-            <v-btn
-              class="cta cta-cyan"
-              prepend-icon="mdi-file-document-multiple-outline"
-              @click="router.push('/materiais/')"
-            >
-              Materiais
+              {{ link.label }}
             </v-btn>
           </div>
         </div>
@@ -300,162 +279,6 @@
     </v-container>
   </div>
 </template>
-
-<script setup lang="ts">
-  import NewsCard from '../components/NewsCard.vue'
-  import { ref, computed, onMounted, onBeforeUnmount, nextTick, watch } from 'vue'
-  import { useRouter } from 'vue-router'
-  import {
-    getContentEntries,
-    normalizeContentType as normalizeType,
-  } from '../composables/useContentIndex'
-
-  const router = useRouter()
-
-  // ==== TIPAGEM DOS CARDS DO CARROSSEL ====
-  type NewsItem = {
-    image: string
-    category: string
-    title: string
-    description: string
-    date?: string
-    categoryColor: string
-    to?: string
-  }
-
-  // lista final usada no v-for
-  const newsList = ref<NewsItem[]>([])
-
-  // ==== helpers para montar os itens a partir dos MDs ====
-  function getCategoryAndColor(rawType?: string) {
-    const norm = normalizeType(rawType)
-
-    if (norm === 'noticia') {
-      return { category: 'Notícia', categoryColor: 'notice' }
-    }
-    if (norm === 'video') {
-      return { category: 'Vídeo', categoryColor: 'video' }
-    }
-    if (norm === 'material') {
-      return { category: 'Material', categoryColor: 'material' }
-    }
-
-    return { category: 'Conteúdo', categoryColor: 'default' }
-  }
-
-  function loadNewsFromIndex() {
-    const formatDate = (d: Date) =>
-      d.toLocaleDateString('pt-BR', {
-        day: '2-digit',
-        month: '2-digit',
-        year: 'numeric',
-      })
-
-    const allowedTypes = new Set(['video', 'noticia', 'material'])
-    const entries = getContentEntries()
-      .filter(entry => allowedTypes.has(normalizeType(entry.type)))
-      .map(entry => {
-        const type = normalizeType(entry.type)
-        const { category, categoryColor } = getCategoryAndColor(type)
-        const date = entry.sortKey ? new Date(entry.sortKey) : null
-
-        return {
-          image: entry.cover,
-          category,
-          categoryColor,
-          title: entry.title,
-          description: entry.description,
-          date: date ? formatDate(date) : '',
-          to: entry.path,
-          sortKey: entry.sortKey,
-        }
-      })
-
-    entries.sort((a, b) => b.sortKey - a.sortKey)
-    newsList.value = entries.slice(0, 9)
-  }
-
-  loadNewsFromIndex()
-
-  // ==== carrossel (3 por vez com rolagem suave) ====
-  const cardsPerPage = ref(3)
-  const strip = ref<HTMLElement | null>(null)
-  const atStart = ref(true)
-  const atEnd = ref(false)
-  const hasOverflow = ref(false)
-
-  function resolveCardsPerPage(width: number) {
-    if (width <= 600) return 1
-    if (width <= 960) return 2
-    return 3
-  }
-
-  function updateCardsPerPage() {
-    const next = resolveCardsPerPage(window.innerWidth)
-    if (cardsPerPage.value !== next) {
-      cardsPerPage.value = next
-      if (strip.value) strip.value.scrollLeft = 0
-    }
-    requestAnimationFrame(updateState)
-  }
-
-  const carouselItems = computed(() => {
-    const total = newsList.value.length
-    if (!total) return []
-    const remainder = total % cardsPerPage.value
-    const fillers = remainder === 0 ? 0 : cardsPerPage.value - remainder
-
-    return [
-      ...newsList.value.map((data, idx) => ({
-        type: 'item',
-        data,
-        key: `item-${idx}`,
-      })),
-      ...Array.from({ length: fillers }, (_, idx) => ({
-        type: 'filler',
-        key: `filler-${idx}`,
-      })),
-    ]
-  })
-
-  function updateState() {
-    const el = strip.value
-    if (!el) return
-    const eps = 2
-    hasOverflow.value = el.scrollWidth - el.clientWidth > eps
-    atStart.value = hasOverflow.value ? el.scrollLeft <= eps : true
-    atEnd.value = hasOverflow.value ? el.scrollLeft + el.clientWidth >= el.scrollWidth - eps : true
-  }
-
-  function onScroll() {
-    updateState()
-  }
-
-  function scroll(dir: -1 | 1) {
-    const el = strip.value
-    if (!el) return
-    const amount = Math.round(el.clientWidth)
-    el.scrollBy({ left: dir * amount, behavior: 'smooth' })
-    setTimeout(updateState, 400)
-  }
-
-  onMounted(async () => {
-    await nextTick()
-    updateCardsPerPage()
-    window.addEventListener('resize', updateCardsPerPage)
-  })
-
-  // Re-check scroll state whenever newsList changes (after async data loads)
-  watch(newsList, async () => {
-    await nextTick()
-    if (strip.value) strip.value.scrollLeft = 0
-    requestAnimationFrame(updateState)
-  })
-
-  onBeforeUnmount(() => {
-    window.removeEventListener('resize', updateCardsPerPage)
-  })
-</script>
 
 <style scoped>
   .site-container {
@@ -510,14 +333,15 @@
   }
 
   .cta {
-    background-color: #f68700 !important;
+    --cta-color: #f68700;
+    background-color: var(--cta-color) !important;
     color: #fff !important;
     height: 3rem;
     padding-inline: 2rem;
     border-radius: 30px;
     font-weight: 700;
     text-transform: none;
-    box-shadow: 0 6px 16px rgba(246, 135, 0, 0.25);
+    box-shadow: 0 6px 16px color-mix(in srgb, var(--cta-color) 25%, transparent);
     display: inline-flex;
     align-items: center;
     transition:
@@ -527,7 +351,7 @@
 
   .cta:hover {
     transform: translateY(-2px);
-    box-shadow: 0 10px 24px rgba(246, 135, 0, 0.35);
+    box-shadow: 0 10px 24px color-mix(in srgb, var(--cta-color) 35%, transparent);
   }
 
   .cta .v-btn__content {
@@ -541,14 +365,12 @@
     transform: translateY(1px);
   }
 
-  .hero-image {
-    border-radius: 40px 40px 10px 40px;
-    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.14);
-    overflow: hidden;
-  }
-
   .hero-image,
   .mid-image {
+    display: block;
+    width: 100%;
+    max-width: 640px;
+    height: auto;
     border-radius: 40px 40px 10px 40px;
     box-shadow: 0 10px 24px rgba(0, 0, 0, 0.14);
     overflow: hidden;
@@ -556,13 +378,6 @@
     transform: none !important;
     pointer-events: none;
     object-fit: cover;
-  }
-
-  @media (max-width: 600px) {
-    .hero-image,
-    .mid-image {
-      border-width: 4px;
-    }
   }
 
   @media (max-width: 960px) {
@@ -573,6 +388,15 @@
 
     .hero-title,
     .hero-text {
+      margin-inline: auto;
+    }
+
+    /* "O que estudamos?" segue o alinhamento central do hero quando empilha. */
+    .mid-row {
+      text-align: center;
+    }
+
+    .mid-row .section-text {
       margin-inline: auto;
     }
 
@@ -592,7 +416,7 @@
       border-radius: 999px;
       font-size: clamp(0.95rem, 3.7vw, 1.05rem);
       margin-inline: auto;
-      box-shadow: 0 8px 20px rgba(246, 135, 0, 0.28);
+      box-shadow: 0 8px 20px color-mix(in srgb, var(--cta-color) 28%, transparent);
       white-space: nowrap;
     }
     .cta .v-btn__content {
@@ -667,28 +491,14 @@
     margin: 0.6rem auto 0.75rem;
   }
 
-  .icon-blue {
-    background: #2563eb;
-  }
-
-  .icon-orange {
-    background: #f68700;
-  }
-
-  .icon-green {
-    background: #56b057;
-  }
-
-  .icon-gold {
-    background: #ca8a04;
-  }
-
-  .icon-cyan {
-    background: #0891b2;
+  .card-icon-wrapper {
+    background: var(--card-color);
   }
 
   /* Titulos */
   .card-title {
+    padding: 0;
+    border: 0;
     margin-top: 0.4rem;
     font-weight: 800;
     font-size: 1.2rem;
@@ -740,26 +550,9 @@
     text-decoration: none !important;
   }
 
-  /* CORES DOS BOTOES */
-  .card-link.pill.blue {
-    background: #2563eb !important;
-    color: #ffffff !important;
-  }
-  .card-link.pill.orange {
-    background: #f68700 !important;
-    color: #ffffff !important;
-  }
-  .card-link.pill.green {
-    background: #56b057 !important;
-    color: #ffffff !important;
-  }
-  .card-link.pill.gold {
-    background: #ca8a04 !important;
-    color: #ffffff !important;
-  }
-  .card-link.pill.cyan {
-    background: #0891b2 !important;
-    color: #ffffff !important;
+  .card-link.pill {
+    background: var(--card-color) !important;
+    color: #fff !important;
   }
 
   /* Barrinha inferior colorida */
@@ -768,26 +561,26 @@
     width: 100%;
   }
 
-  .bar-blue {
-    background: #2563eb;
-  }
-  .bar-orange {
-    background: #f68700;
-  }
-  .bar-green {
-    background: #56b057;
-  }
-  .bar-gold {
-    background: #ca8a04;
-  }
-  .bar-cyan {
-    background: #0891b2;
+  .card-bottom-bar {
+    background: var(--card-color);
   }
 
   @media (max-width: 960px) {
     .custom-card {
       max-width: 100%;
       min-height: 440px;
+    }
+  }
+
+  /* Uma coluna no celular: altura pelo conteúdo, sem o vazio de 440px. */
+  @media (max-width: 599px) {
+    .custom-card {
+      min-height: 0;
+    }
+
+    .card-description {
+      min-height: 0;
+      margin-bottom: 1.25rem;
     }
   }
 
@@ -805,6 +598,9 @@
   }
 
   .section-title {
+    /* Remove a borda inferior que o tema padrão aplica a todo <h2>. */
+    padding-bottom: 0;
+    border-bottom: 0;
     font-weight: 700;
     font-size: clamp(2rem, 2.5vw + 1rem, 3rem);
     line-height: 1.12;
@@ -870,10 +666,16 @@
     margin-left: 0.25rem;
   }
 
+  .strip-frame {
+    position: relative;
+  }
+
   .strip-viewport {
     overflow-x: auto;
     overflow-y: visible;
-    scroll-behavior: smooth;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    scroll-padding-inline: 0.5rem;
     padding-block: 0.25rem 1rem;
     scrollbar-width: none;
     margin: 2rem 0 3rem 0;
@@ -885,6 +687,7 @@
   }
 
   .strip-track {
+    --cards-per-page: 3;
     display: grid;
     grid-auto-flow: column;
     --strip-gap: 16px;
@@ -897,13 +700,7 @@
 
   .strip-card {
     width: 100%;
-  }
-
-  .strip-filler {
-    width: 100%;
-    min-height: 1px;
-    visibility: hidden;
-    pointer-events: none;
+    scroll-snap-align: start;
   }
 
   .strip-subtitle {
@@ -925,33 +722,6 @@
     height: 2.75rem;
   }
 
-  .cta-blue {
-    background-color: #2563eb !important;
-    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.25);
-  }
-
-  .cta-blue:hover {
-    box-shadow: 0 10px 24px rgba(37, 99, 235, 0.35);
-  }
-
-  .cta-gold {
-    background-color: #ca8a04 !important;
-    box-shadow: 0 6px 16px rgba(202, 138, 4, 0.25);
-  }
-
-  .cta-gold:hover {
-    box-shadow: 0 10px 24px rgba(202, 138, 4, 0.35);
-  }
-
-  .cta-cyan {
-    background-color: #0891b2 !important;
-    box-shadow: 0 6px 16px rgba(8, 145, 178, 0.25);
-  }
-
-  .cta-cyan:hover {
-    box-shadow: 0 10px 24px rgba(8, 145, 178, 0.35);
-  }
-
   .float-nav {
     display: none;
   }
@@ -963,9 +733,10 @@
 
     .float-nav {
       position: absolute;
-      top: 50%;
-      left: 0;
-      right: 0;
+      top: calc(50% - 1rem);
+      left: -0.5rem;
+      right: -0.5rem;
+      transform: translateY(-50%);
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -984,21 +755,16 @@
     }
 
     .strip-track {
+      --cards-per-page: 1;
       --strip-gap: 10px;
-      gap: var(--strip-gap);
     }
   }
 
   @media (min-width: 601px) and (max-width: 960px) {
     .strip-track {
+      --cards-per-page: 2;
       --strip-gap: 14px;
-      gap: var(--strip-gap);
     }
-  }
-
-  /* ============================= OUTROS ============================= */
-  .content-row {
-    padding: 2rem 0 6rem;
   }
 
   @media (max-width: 960px) {

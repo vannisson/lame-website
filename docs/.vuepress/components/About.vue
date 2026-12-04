@@ -30,7 +30,7 @@
         </v-col>
 
         <!-- Card de texto (direita) -->
-        <v-col cols="12" md="6" class="hero-text-col m-0">
+        <v-col cols="12" md="6" class="hero-text-col">
           <div class="hero-card">
             <h1 class="hero-title">Nossa História</h1>
 
@@ -49,7 +49,7 @@
 
     <!-- ============ O QUE FAZEMOS ============ -->
     <section class="section section-what">
-      <v-container class="">
+      <v-container>
         <div class="card card-center">
           <h2 class="section-title center">O que fazemos?</h2>
           <p class="section-text center">
@@ -65,8 +65,6 @@
     <!-- ============ ONDE ESTAMOS ============ -->
     <section class="section section-where">
       <v-row class="hero-row" no-gutters align="center" justify="space-between">
-        <!-- Imagem (esquerda ) -->
-
         <v-col cols="12" md="6" class="hero-image-col">
           <div class="hero-slider">
             <v-carousel
@@ -90,10 +88,9 @@
           </div>
         </v-col>
         <!-- Card de texto (direita) -->
-
         <v-col cols="12" md="6" class="hero-text-col">
           <div class="hero-card">
-            <h1 class="hero-title">Onde estamos?</h1>
+            <h2 class="hero-title">Onde estamos?</h2>
 
             <p class="hero-text">
               Estamos no campus da Universidade Federal de Alagoas (FALE/CEPEL), onde acolhemos
@@ -108,7 +105,7 @@
 
     <!-- ============ COMO CHEGAR ============ -->
     <section class="section section-how">
-      <v-container class="">
+      <v-container>
         <div class="card card-how">
           <h2 class="section-title center">Como chegar?</h2>
 
@@ -117,8 +114,8 @@
               <iframe
                 class="map-frame"
                 src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3934.4629363887884!2d-35.77555282422561!3d-9.555301800530039!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x7014830d0d086a9%3A0xfc0c8c19056a9619!2sFALE%2FUFAL%20-%20Faculdade%20de%20Letras!5e0!3m2!1spt-BR!2sbr!4v1764984590488!5m2!1spt-BR!2sbr"
-                style="border: 0"
-                allowfullscreen=""
+                title="Mapa: FALE/UFAL — Faculdade de Letras, Maceió"
+                allowfullscreen
                 loading="lazy"
                 referrerpolicy="no-referrer-when-downgrade"
               ></iframe>
@@ -171,9 +168,8 @@
 
   const historyIndex = ref(0)
   const buildingSlides = [
-    { src: '/imgs/about/fale01.jpg', alt: 'FALE - Vista 1' },
-    { src: '/imgs/about/fale02.webp', alt: 'FALE - Vista 2' },
-    // { src: '/imgs/about/fale03.png', alt: 'FALE - Vista 3' },
+    { src: '/imgs/about/fale01.jpg', alt: 'Prédio da Faculdade de Letras (FALE/UFAL)' },
+    { src: '/imgs/about/fale02.webp', alt: 'Entrada da Faculdade de Letras (FALE/UFAL)' },
   ]
   const buildingIndex = ref(0)
 </script>
@@ -219,32 +215,10 @@
     padding-bottom: 80px;
   }
 
-  .hero-container {
-    width: 100%;
-    display: flex;
-    align-items: center;
-  }
-
   .hero-row {
     width: 100%;
     align-items: center !important;
     margin: 0 !important;
-  }
-
-  .hero-gradient-top {
-    position: absolute;
-    inset: 0 0 auto 0;
-    height: 120px;
-    background: linear-gradient(to bottom, #ffffff, rgba(255, 255, 255, 0));
-    pointer-events: none;
-  }
-
-  .hero-gradient-bottom {
-    position: absolute;
-    inset: auto 0 0 0;
-    height: 140px;
-    background: linear-gradient(to top, #f5f7fa, rgba(245, 247, 250, 0));
-    pointer-events: none;
   }
 
   .hero-image-col {
@@ -299,43 +273,6 @@
     max-height: 440px;
   }
 
-  .hero-thumbs {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
-    gap: 10px;
-  }
-
-  .hero-thumb {
-    border: 2px solid transparent;
-    padding: 0;
-    border-radius: 16px;
-    overflow: hidden;
-    cursor: pointer;
-    aspect-ratio: 16 / 9;
-    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.12);
-    transition:
-      box-shadow 0.2s ease,
-      border-color 0.2s ease,
-      opacity 0.2s ease;
-    display: block;
-    width: 100%;
-  }
-
-  .hero-thumb:hover {
-    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.16);
-  }
-
-  .hero-thumb.active {
-    border-color: #2563eb;
-    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.16);
-  }
-
-  .hero-thumb :deep(img) {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
   .hero-text-col {
     display: flex;
     align-items: flex-start;
@@ -358,6 +295,8 @@
   }
 
   .hero-title {
+    padding: 0;
+    border: 0;
     font-weight: 800;
     font-size: clamp(2.4rem, 3vw + 1rem, 3.1rem);
     line-height: 1.1;
@@ -400,19 +339,13 @@
   }
 
   .section-title {
+    padding: 0;
+    border: 0;
     font-weight: 800;
     font-size: clamp(2.4rem, 3vw + 1rem, 3.1rem);
     line-height: 1.2;
     color: #0a0e1c;
     margin: 0 0 1.25rem;
-  }
-
-  .section-subtitle {
-    font-weight: 800;
-    font-size: clamp(1.8rem, 2vw + 0.6rem, 2.1rem);
-    line-height: 1.2;
-    color: #0a0e1c;
-    margin: 0 0 1rem;
   }
 
   .section-text {
@@ -444,38 +377,6 @@
     background: transparent; /* deixa o parallax aparecer nas laterais */
   }
 
-  .card-where {
-    max-width: 1200px;
-    margin-inline: auto;
-    background: #ffffff;
-    border-radius: 48px;
-    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.18);
-    padding: clamp(2.5rem, 4vw, 3rem);
-  }
-
-  .where-row {
-    width: 100%;
-    align-items: center !important;
-    gap: clamp(2rem, 4vw, 4rem);
-  }
-
-  .where-text-col {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-  }
-
-  .where-image-col {
-    display: flex;
-    justify-content: flex-end;
-  }
-
-  .where-image {
-    border-radius: 32px;
-    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.12);
-    overflow: hidden;
-  }
-
   /* ========== COMO CHEGAR (faixa branca 100%) ========== */
 
   .section-how {
@@ -504,6 +405,7 @@
   }
 
   .map-frame {
+    display: block;
     width: 100%;
     height: 32rem;
     border: 0;
@@ -531,17 +433,14 @@
       width: 100%;
       height: auto;
       margin-bottom: 0;
-      background-size: auto 100svh;
+      /* Cobre toda a largura (antes sobravam faixas laterais no tablet). */
+      background-size: 100% auto;
       background-repeat: repeat-y;
       transform: none;
     }
 
     .hero {
       padding: 112px clamp(1rem, 4vw, 2rem) 48px;
-    }
-
-    .hero-container {
-      align-items: flex-end;
     }
 
     .hero-row {
@@ -581,13 +480,6 @@
       padding-inline: clamp(1rem, 4vw, 2rem);
     }
 
-    .where-row {
-      flex-direction: column;
-    }
-
-    .where-image-col {
-      justify-content: center;
-    }
   }
 
   @media (max-width: 600px) {
@@ -635,10 +527,6 @@
 
     .section-text {
       max-width: 100%;
-    }
-
-    .hero-thumb {
-      height: 72px;
     }
 
     .map-card {
