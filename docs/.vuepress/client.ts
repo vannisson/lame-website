@@ -26,6 +26,16 @@ import {
   VRow,
 } from 'vuetify/components'
 
+// Componentes usados direto nos .md das páginas principais. Registrados de forma
+// síncrona: com o plugin register-components eles eram assíncronos, e ao abrir
+// uma página o layout aparecia vazio (só navbar + rodapé) até o chunk chegar.
+import About from './components/About.vue'
+import Home from './components/Home.vue'
+import Pesquisas from './components/Pesquisas.vue'
+import PostsList from './components/PostsList.vue'
+import Publications from './components/Publications.vue'
+import Researchers from './components/Researchers.vue'
+
 import DetailProject from './layouts/DetailProject.vue'
 import DetailContent from './layouts/DetailContent.vue'
 import DetailPublication from './layouts/DetailPublication.vue'
@@ -65,6 +75,13 @@ export default defineClientConfig({
       },
     })
     app.use(vuetify)
+
+    app.component('About', About)
+    app.component('Home', Home)
+    app.component('Pesquisas', Pesquisas)
+    app.component('PostsList', PostsList)
+    app.component('Publications', Publications)
+    app.component('Researchers', Researchers)
   },
   layouts: { Layout, DetailProject, DetailContent, DetailPublication, NotFound },
 })

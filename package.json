@@ -16,7 +16,6 @@
   "devDependencies": {
     "@vuepress/bundler-vite": "2.0.0-rc.30",
     "@vuepress/client": "2.0.0-rc.30",
-    "@vuepress/plugin-register-components": "2.0.0-rc.132",
     "@vuepress/theme-default": "2.0.0-rc.132",
     "@vuepress/utils": "2.0.0-rc.30",
     "gray-matter": "^4.0.3",
