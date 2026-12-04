@@ -143,7 +143,35 @@
     allowCarouselMotion.value = Boolean(desktopMedia?.matches && !reducedMotionMedia?.matches)
   }
 
+  /*
+   * O v-carousel só monta a imagem do slide ativo, então cada foto só começava
+   * a baixar quando o slide aparecia. Depois que a página termina de carregar,
+   * baixamos e decodificamos todas em segundo plano: a troca de slide fica
+   * instantânea, sem competir com o carregamento inicial.
+   */
+  const preloaded: HTMLImageElement[] = []
+
+  function preloadSlides() {
+    for (const { src } of [...historySlides, ...buildingSlides]) {
+      const img = new Image()
+      img.decoding = 'async'
+      img.src = src
+      img.decode?.().catch(() => {})
+      preloaded.push(img)
+    }
+  }
+
+  function schedulePreload() {
+    const run = () =>
+      'requestIdleCallback' in window
+        ? window.requestIdleCallback(preloadSlides, { timeout: 2000 })
+        : window.setTimeout(preloadSlides, 300)
+    if (document.readyState === 'complete') run()
+    else window.addEventListener('load', run, { once: true })
+  }
+
   onMounted(() => {
+    schedulePreload()
     desktopMedia = window.matchMedia('(min-width: 960px)')
     reducedMotionMedia = window.matchMedia('(prefers-reduced-motion: reduce)')
     updateCarouselMotion()
